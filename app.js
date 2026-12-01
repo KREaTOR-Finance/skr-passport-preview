@@ -74,12 +74,12 @@ function drawFront(ctx){
   ctx.textAlign='left'; ctx.fillStyle='#f4f4f4'; { const nm=sm?'Your Name':'Thomas Cash'; let fs=64; do{ ctx.font=`italic 800 ${fs}px Syne`; fs-=2; }while(ctx.measureText(nm).width>W-350-56&&fs>30); ctx.fillText(nm,350,322); }
   ctx.font='600 38px Outfit'; ctx.fillStyle=a; ctx.fillText(sm?'you.skr':'thomas.skr',352,386);
   ctx.font='500 29px Outfit'; ctx.fillStyle='#b9b9b9'; ctx.fillText(sm?'Your one-line title':'Builder at Builder Labs',352,436);
-  const chips = sm?['SEEKER READY']:['SEEKER VERIFIED','4 TROPHIES','STREAK '+S.streak];
+  const chips = sm?['SEEKER READY']:['SEEKER VERIFIED','SKR HOLDER','4 TROPHIES'];
   let x=352; ctx.font='700 18px Outfit'; chips.forEach(c=>{ const w=ctx.measureText(c).width+30; rr(ctx,x,482,w,40,20); ctx.fillStyle='rgba(255,255,255,.07)'; ctx.fill(); ctx.strokeStyle=a+'88'; ctx.lineWidth=2; ctx.stroke(); ctx.fillStyle='#e8e8e8'; ctx.fillText(c,x+15,503); x+=w+10; });
   ctx.font='500 19px "JetBrains Mono"'; ctx.fillStyle='#7d7d7d'; ctx.fillText(sm?'No. SKR-000000':'No. SKR-000812  ·  SINCE 2026',54,592);
   ctx.strokeStyle=a+'99'; ctx.lineWidth=3; for(let k=1;k<4;k++){ ctx.beginPath(); ctx.arc(W-80,H-80,k*12,-.9,.9); ctx.stroke(); }
 }
-const STAMPS=[['Seeker','Verified','MAR 2026','#00c9a7',-.18],['First','Swap','APR 2026','#9b7bff',.12],['SKR','Holder','APR 2026','#ffb547',-.05],['Streak','7 Days','NOV 2026','#ff6b6b',.2]];
+const STAMPS=[['Seeker','Verified','MAR 2026','#00c9a7',-.18],['First','Swap','APR 2026','#9b7bff',.12],['SKR','Holder','APR 2026','#ffb547',-.05],['First','Search','NOV 2026','#ff6b6b',.2]];
 function drawStampInk(ctx,x,y,r,t1,t2,d,col,rot){
   ctx.save(); ctx.translate(x,y); ctx.rotate(rot); ctx.globalAlpha=.88; ctx.strokeStyle=col; ctx.fillStyle=col;
   ctx.lineWidth=5; ctx.beginPath(); ctx.arc(0,0,r,0,7); ctx.stroke(); ctx.lineWidth=2; ctx.beginPath(); ctx.arc(0,0,r-10,0,7); ctx.stroke();
@@ -94,63 +94,225 @@ function drawBack(ctx){
   ctx.textAlign='right'; ctx.font='600 26px Outfit'; ctx.fillStyle=a; ctx.fillText(sampleMode?'you.skr':'thomas.skr',W-50,84);
   const list = STAMPS.concat(extraStamps);
   list.slice(0,6).forEach((s,i)=>{ const col=i%3, row=Math.floor(i/3); drawStampInk(ctx,170+col*290+(row?140:0),250+row*135,72,s[0],s[1],s[2],s[3],s[4]); });
-  ctx.textAlign='left'; ctx.font='600 20px Outfit'; ctx.fillStyle='#bdbdbd'; ctx.fillText(`Trophies 4  ·  Stamps ${list.length}  ·  Streak ${S.streak} days`,50,490);
+  ctx.textAlign='left'; ctx.font='600 20px Outfit'; ctx.fillStyle='#bdbdbd'; ctx.fillText(`Trophies 4  ·  Stamps ${list.length}  ·  Read-only`,50,490);
   ctx.fillStyle='rgba(255,255,255,.04)'; ctx.fillRect(18,516,W-36,96);
   ctx.font='500 25px "JetBrains Mono"'; ctx.fillStyle='#8f8f8f';
   ctx.fillText(sampleMode?'P<SKR<YOUR<<NAME<<<<<<<<<<<<<<<<<<<<<<<<<<<':'P<SKR<CASH<<THOMAS<<<<<<<<<<<<<<<<<<<<<<<<<',46,548);
   ctx.fillText('7XKX9FQA<<SKR<<261130<<READ<ONLY<<<<<<<<08',46,584);
 }
 
+/* ---------- Scan metrics ---------- */
 /* ---------- Home UI ---------- */
-const dn=['M','T','W','T','F','S','S'];
-function renderWeek(){ const done=S.lastCheck===today; const t=(new Date().getDay()+6)%7;
-  $('#week').innerHTML=dn.map((d,i)=>{ const on = i<t ? (t-i)<=S.streak-(done?1:0) : (i===t&&done); return `<div class="day ${on?'on':''} ${i===t?'today':''}"><i></i>${d}</div>`; }).join('');
-  const b=$('#checkin'); b.classList.toggle('done',done); b.querySelector('span').textContent = done?`Checked in today · ${S.streak}-day streak`:`Check in · Day ${S.streak+1}`;
-  $('#sStreak').textContent=S.streak; }
-const hr=new Date().getHours(); $('#greet').textContent=(hr<12?'Good morning':hr<18?'Good afternoon':'Good evening')+', Thomas';
 function series(n,seed,drift){ let v=1,out=[],s=seed; for(let i=0;i<n;i++){ s=(s*9301+49297)%233280; v+=(s/233280-.5)*.06+drift; out.push(v);} return out; }
 const SER={1:[series(60,3,.0005),'▲ 0.4%'],24:[series(60,7,.0012),'▲ 3.2%'],7:[series(60,11,-.0004),'▼ 1.9%']};
 function drawSpark(r){ const [d,c]=SER[r]; const mn=Math.min(...d),mx=Math.max(...d); const pts=d.map((v,i)=>[i/(d.length-1)*300,64-(v-mn)/(mx-mn)*58]);
   const p=pts.map((q,i)=>(i?'L':'M')+q[0].toFixed(1)+' '+q[1].toFixed(1)).join(' '); const up=c.includes('▲'), col=up?'#3ee08f':'#ff6b6b';
   $('#spark').innerHTML=`<defs><linearGradient id="sg" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="${col}" stop-opacity=".35"/><stop offset="1" stop-color="${col}" stop-opacity="0"/></linearGradient></defs><path d="${p} L300 70 L0 70Z" fill="url(#sg)"/><path d="${p}" fill="none" stroke="${col}" stroke-width="2" vector-effect="non-scaling-stroke"/>`;
   const e=$('#rangeChg'); e.textContent=c; e.className='chg '+(up?'up':'down'); }
-$$('.seg button').forEach(b=>b.onclick=()=>{ $$('.seg button').forEach(x=>x.setAttribute('aria-pressed',x===b)); drawSpark(b.dataset.r); });
+$$('.seg button[data-r]').forEach(b=>b.onclick=()=>{ $$('.seg button[data-r]').forEach(x=>x.setAttribute('aria-pressed',x===b)); drawSpark(b.dataset.r); });
 drawSpark(24);
 const WH=[['up','Wallet 9fQa…x2 staked','12.0M SKR','2m ago'],['down','Wallet 4kLm…7p sold','3.4M SKR','9m ago'],['up','Wallet Hn3v…qq bought','2.1M SKR','14m ago'],['up','Wallet 7xKX…a1 staked','5.8M SKR','31m ago'],['down','Wallet Pq8r…zz unstaked','1.6M SKR','48m ago']];
 $('#whales').innerHTML=WH.map(w=>`<li><span class="dot" style="background:var(--${w[0]})"></span><span>${w[1]} <b class="mono">${w[2]}</b></span><em>${w[3]}</em></li>`).join('');
 const tk=WH.map(w=>`<span><span class="${w[0]}">${w[0]==='up'?'▲':'▼'}</span> ${w[1].replace('Wallet ','')} <b>${w[2]}</b></span>`).join(''); $('#tick').innerHTML=tk+tk;
 
-/* ---------- News ---------- */
-const NEWS=[
- ['Staking','2h ago','Staking inflows outpace unstakes for a fifth day','More SKR was staked than unstaked again today, nudging the staked share up. Most of the flow came from a handful of large wallets.','Solana Mobile blog','https://solanamobile.com/blog'],
- ['Solana Mobile','5h ago','Seeker dApp Store adds new featured apps','Solana Mobile highlighted a new batch of apps for Seeker owners. Several reward SKR holders for early use.','Seeker page','https://solanamobile.com/seeker'],
- ['Exchanges','9h ago','SKR trading volume jumps during US hours','Volume across Solana DEXes rose about a fifth versus yesterday, with buys leading sells. Price spreads between venues stayed under 1%.','@solanamobile on X','https://x.com/solanamobile'],
- ['Team','1d ago','Developer docs get a Seed Vault update','The Solana Mobile docs added guidance for apps that read wallet data without asking users to sign.','docs.solanamobile.com','https://docs.solanamobile.com'],
- ['Solana Mobile','2d ago','Community call recap posted in Discord','The team answered questions about Seeker updates and the SKR roadmap. A summary is pinned in announcements.','Solana Mobile Discord','https://discord.com/invite/solanamobile']];
-const CATS=['All','Staking','Exchanges','Solana Mobile','Team']; let cat='All';
-function renderNews(){ $('#chips').innerHTML=CATS.map(c=>`<button class="chip" aria-pressed="${c===cat}">${c}</button>`).join('');
-  $$('#chips .chip').forEach(b=>b.onclick=()=>{cat=b.textContent;renderNews();});
-  $('#feed').innerHTML=NEWS.filter(n=>cat==='All'||n[0]===cat).map(n=>`<article class="glass news"><div class="meta"><span class="tag">${n[0]}</span><span>${n[1]}</span><span class="tag warn" style="margin-left:auto">Sample</span></div><h3>${n[2]}</h3><p>${n[3]}</p><a class="src" href="${n[5]}" target="_blank" rel="noopener">Source: ${n[4]} ${svg('ext')}</a></article>`).join(''); }
-renderNews();
-
 /* ---------- Passport lists ---------- */
 function renderStamps(){ const l=STAMPS.concat(extraStamps); $('#stampCount').textContent=l.length+' collected';
   $('#stamps').innerHTML=l.map(s=>`<div class="stamp" style="color:${s[3]};transform:rotate(${s[4]}rad)">${s[0]}<br>${s[1]}<small>${s[2]}</small></div>`).join(''); }
-const LEDGER=[
- ['swap','You swapped <b>2 SOL</b> for <b>310 USDC</b> on Jupiter, about $0.004 in fees.','Today, 9:42 AM','Program: Jupiter Aggregator v6<br>Sig: 4vJ9…kQ2m (sample)<br>Fee: 0.000025 SOL incl. priority'],
- ['stake','You staked <b>5,000 SKR</b>. It is now earning rewards.','Today, 8:10 AM','Program: SKR staking<br>Sig: 2pXa…77Lc (sample)<br>Fee: 0.000005 SOL'],
- ['risk','An unknown app asked to spend your tokens. You did not approve it, so nothing moved.','Yesterday, 11:03 PM','Type: token approval request (not signed)<br>Origin: unverified site<br>Status: declined in your wallet'],
- ['pay','You paid <b>12 USDC</b> to Seeker Coffee with Solana Pay.','Yesterday, 4:15 PM','Program: Token Program · Solana Pay ref<br>Sig: 5Hn1…c9Rt (sample)<br>Fee: 0.000005 SOL'],
- ['recv','You received <b>25 USDC</b> from maya.skr.','Nov 28','Program: Token Program<br>Sig: 3kTe…Wq0d (sample)'],
- ['gift','You claimed <b>41.2 SKR</b> in staking rewards.','Nov 27','Program: SKR staking · claim<br>Sig: 9mPz…aa1F (sample)']];
-$('#ledger').innerHTML=LEDGER.map(l=>`<li class="${l[0]==='risk'?'risk':''}"><button class="lrow" aria-expanded="false"><span class="lic">${svg(l[0])}</span><span class="ltxt">${l[1]}<small>${l[2]}${l[0]==='risk'?' · Risk flag':''} · tap for details</small></span><svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">${ICON.chev}</svg></button><div class="raw mono">${l[3]}</div></li>`).join('');
-$$('#ledger .lrow').forEach(b=>b.onclick=()=>{ const li=b.parentElement; li.classList.toggle('open'); b.setAttribute('aria-expanded',li.classList.contains('open')); });
-
 /* ---------- Links (all verified 200 with curl) ---------- */
 const LINKS=[['globe','Solana Mobile','solanamobile.com','https://solanamobile.com'],['phone','Seeker','solanamobile.com/seeker','https://solanamobile.com/seeker'],['bag','Solana Mobile Store','store.solanamobile.com','https://store.solanamobile.com'],['book','Developer docs','docs.solanamobile.com','https://docs.solanamobile.com'],['x','X','@solanamobile','https://x.com/solanamobile'],['chat','Discord','discord.com/invite/solanamobile','https://discord.com/invite/solanamobile'],['pen','Blog','solanamobile.com/blog','https://solanamobile.com/blog'],['code','GitHub','github.com/solana-mobile','https://github.com/solana-mobile']];
 $('#links').innerHTML=LINKS.map(l=>`<a class="glass link" href="${l[3]}" target="_blank" rel="noopener"><span class="lic">${svg(l[0])}</span><span><b>${l[1]}<span class="verified">✓ official</span></b><small>${l[2]}</small></span><svg class="ext" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">${ICON.ext}</svg></a>`).join('');
 
 let tt; function toast(m){ const t=$('#toast'); t.querySelector('span').textContent=m; t.classList.add('show'); clearTimeout(tt); tt=setTimeout(()=>t.classList.remove('show'),2800); }
+
+/* ---------- v2: language + templates ---------- */
+const LANG0 = (Q.get('lang') || navigator.language || 'en').slice(0,2).toLowerCase();
+let LANG = LANG0==='es' ? 'es' : 'en';
+let LEVEL = 'normal';
+const NICK_LS = 'skrPassportPreview.nicknames';
+const NICK = JSON.parse(localStorage.getItem(NICK_LS) || '{}');
+const STR = {
+ en:{scanTitle:'SeekerScan',scanSub:'Any wallet, explained in plain words.',go:'Go',ph:'Search any wallet, transaction, or .skr name',simpler:'Explain simpler',more:'Show more detail',
+  tabScan:'Scan',tabPass:'Passport',tabLinks:'Links',yourScan:'Your SeekerScan',verified:'Verified',guess:'Best guess',solscan:'View on Solscan',read:'Read aloud',stop:'Stop',
+  results:'Results for',sample:'Sample results',name:'.skr name',wallet:'Wallet',tx:'Transaction',tapNick:'Tap an unlisted address to give it a private nickname.',
+  nickTitle:'Nickname this address',nickLabel:'Nickname',nickPrivate:'Private to you. Saved only on this phone and never shared.',remove:'Remove',save:'Save',nickSaved:'Nickname saved. Only you can see it.',nickRemoved:'Nickname removed.',
+  noMatch:q=>`This preview only has sample data, so "${q}" can't be looked up yet. Try one of the sample searches above.`,
+  yourNick:'your nickname',risk:'Risk',caution:'Caution',noSpeech:'Read aloud is not supported in this browser.',
+  langTitle:"Follows your phone's language",langBody:'Explanations are built from the same facts with a sentence template for each language. English and Spanish today. Here is one fact in both:'},
+ es:{scanTitle:'SeekerScan',scanSub:'Cualquier billetera, explicada con palabras claras.',go:'Ir',ph:'Busca una billetera, transacción o nombre .skr',simpler:'Explicar más simple',more:'Mostrar más detalle',
+  tabScan:'Escanear',tabPass:'Pasaporte',tabLinks:'Enlaces',yourScan:'Tu SeekerScan',verified:'Verificado',guess:'Estimación',solscan:'Ver en Solscan',read:'Leer en voz alta',stop:'Detener',
+  results:'Resultados para',sample:'Resultados de ejemplo',name:'nombre .skr',wallet:'Billetera',tx:'Transacción',tapNick:'Toca una dirección no listada para darle un apodo privado.',
+  nickTitle:'Ponle un apodo a esta dirección',nickLabel:'Apodo',nickPrivate:'Solo lo ves tú. Se guarda únicamente en este teléfono y nunca se comparte.',remove:'Quitar',save:'Guardar',nickSaved:'Apodo guardado. Solo tú puedes verlo.',nickRemoved:'Apodo eliminado.',
+  noMatch:q=>`Esta vista previa solo tiene datos de ejemplo, así que aún no se puede buscar "${q}". Prueba una de las búsquedas de ejemplo.`,
+  yourNick:'tu apodo',risk:'Riesgo',caution:'Precaución',noSpeech:'Este navegador no puede leer en voz alta.',
+  langTitle:'Sigue el idioma de tu teléfono',langBody:'Las explicaciones se arman con los mismos datos y una plantilla de frases por idioma. Hoy: inglés y español. Un mismo dato en ambos:'}
+};
+const t = k => STR[LANG][k];
+const num = (v,d=2) => new Intl.NumberFormat(LANG,{maximumFractionDigits:d}).format(v);
+const usd = v => new Intl.NumberFormat(LANG,{style:'currency',currency:'USD',maximumFractionDigits:v<1?3:2}).format(v);
+const ago = h => new Intl.RelativeTimeFormat(LANG,{numeric:'auto'}).format(-Math.round(h<24?h:h/24), h<24?'hour':'day');
+
+/* known apps / tokens (logo-ish icons) */
+const APPS = { jupiter:['Jupiter','J','#c7f284'], orca:['Orca','O','#ffd166'], skr:['SKR staking','logo',''], pay:['Solana Pay','◎','#9b7bff'], tensor:['Tensor','T','#e8e8e8'], usdc:['USDC','$','#5ab8ff'] };
+/* addresses: known names or behavior-labeled unlisted */
+const B58='123456789ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz';
+const fake=(seed,len)=>{ let s=seed*7919+13, o=''; for(let i=0;i<len;i++){ s=(s*1103515245+12345)%2147483648; o+=B58[s%58]; } return o; };
+const ADDR = {
+ a1:{addr:fake(11,44), beh:'sentTo', n:3}, a2:{addr:fake(12,44), beh:'monthly'}, a3:{addr:fake(13,44), beh:'exchange'}, a4:{addr:fake(14,44), beh:'reported'},
+ maya:{addr:fake(15,44), name:'maya.skr'}, me:{addr:'7xKX'+fake(16,36)+'9fQa', name:'thomas.skr'}
+};
+function addrLabel(key, you){
+  const a=ADDR[key]; if(a.name) return {txt:a.name, unl:false};
+  if(NICK[a.addr]) return {txt:`“${NICK[a.addr]}” (${t('yourNick')})`, unl:true, nick:true};
+  const L = LANG==='es' ? {
+    sentTo:`una billetera no listada a la que ${you?'enviaste':'esta cuenta envió'} ${a.n} veces`,
+    monthly:`una billetera no listada que ${you?'te envía':'le envía'} dinero cerca de una vez al mes`,
+    exchange:'una billetera no listada que actúa como un exchange (cientos de transferencias al día)',
+    reported:'una billetera no listada que otros usuarios han reportado' } : {
+    sentTo:`an unlisted wallet ${you?"you've":'this account has'} sent to ${a.n} times`,
+    monthly:`an unlisted wallet that sends ${you?'you':'this account'} money about once a month`,
+    exchange:'an unlisted wallet that behaves like an exchange (hundreds of transfers a day)',
+    reported:'an unlisted wallet that other users have reported' };
+  return {txt:L[a.beh], unl:true};
+}
+/* Sentence templates: same facts -> EN or ES, at three levels */
+const TPL = {
+ en:{
+  swap:(f,S,w)=>({n:`${S} swapped ${num(f.a)} ${f.in} for ${num(f.b)} ${f.out} on ${APPS[f.app][0]}, about ${usd(f.fee)} in fees.`, s:`${S} traded ${f.in} for ${f.out} on ${APPS[f.app][0]}. The fee was tiny.`, m:`That works out to about ${num(f.b/f.a)} ${f.out} for each ${f.in}. ${APPS[f.app][0]} is a well-known trading app on Solana.`}),
+  stake:(f,S)=>({n:`${S} staked ${num(f.a,0)} SKR. It is now earning rewards.`, s:`${S} locked up ${num(f.a,0)} SKR to earn rewards.`, m:'Staked SKR can be unstaked later. Rewards build up over time.'}),
+  send:(f,S,w,L)=>({n:`${S} sent ${num(f.a)} ${f.tok} to ${L}.`, s:`${S} sent ${num(f.a)} ${f.tok} to ${L}.`, m:'This address is not on any public list, so we describe it by what it does.'}),
+  recv:(f,S,w,L)=>({n:`${S} received ${num(f.a)} ${f.tok} from ${L}.`, s:`${S} got ${num(f.a)} ${f.tok} from ${L}.`, m:f.unl?'This address is not on any public list, so we describe it by what it does.':'This sender has a public .skr name.'}),
+  pay:(f,S)=>({n:`${S} paid ${num(f.a)} ${f.tok} to ${f.shop} with Solana Pay.`, s:`${S} paid ${f.shop} ${num(f.a)} ${f.tok}.`, m:'Solana Pay sends money straight to the shop, with no card company in between.'}),
+  approve:(f,S,w)=>({n:`An unlisted app asked to spend ${w.you?'your':"this wallet's"} tokens. It was not approved, so nothing moved.`, s:`A strange app asked to move ${w.you?'your':'these'} tokens. Nothing moved.`, m:'Only approve requests from apps you recognize. SKR Passport never asks you to sign anything.'}),
+  claim:(f,S)=>({n:`${S} claimed ${num(f.a)} SKR in staking rewards.`, s:`${S} collected ${num(f.a)} SKR in rewards.`, m:'These rewards came from SKR that was already staked.'}),
+  unknown:(f,S)=>({n:`${S} used an app we don't recognize, and ${num(f.a)} SOL left the wallet. It looks like a game or collectible mint.`, s:`${S} used an unknown app and spent ${num(f.a)} SOL.`, m:"We can't match this app to a known name, so this is our best reading of what happened."}),
+  buy:(f,S)=>({n:`${S} bought a collectible on Tensor for ${num(f.a)} SOL.`, s:`${S} bought a collectible for ${num(f.a)} SOL.`, m:'Tensor is a known marketplace for Solana collectibles.'}),
+  flags:{approve:'unknown app asked for permission to spend tokens', unknown:'unrecognized app moved funds', reported:'the sender was reported by other users'}
+ },
+ es:{
+  swap:(f,S,w)=>({n:`${w.you?'Cambiaste':S+' cambió'} ${num(f.a)} ${f.in} por ${num(f.b)} ${f.out} en ${APPS[f.app][0]}, con unos ${usd(f.fee)} de comisión.`, s:`${w.you?'Cambiaste':S+' cambió'} ${f.in} por ${f.out} en ${APPS[f.app][0]}. La comisión fue mínima.`, m:`Eso equivale a unos ${num(f.b/f.a)} ${f.out} por cada ${f.in}. ${APPS[f.app][0]} es una app de intercambio conocida en Solana.`}),
+  stake:(f,S,w)=>({n:`${w.you?'Pusiste':S+' puso'} ${num(f.a,0)} SKR en staking. Ahora genera recompensas.`, s:`${w.you?'Guardaste':S+' guardó'} ${num(f.a,0)} SKR para ganar recompensas.`, m:'El staking se puede retirar más tarde. Las recompensas se suman con el tiempo.'}),
+  send:(f,S,w,L)=>({n:`${w.you?'Enviaste':S+' envió'} ${num(f.a)} ${f.tok} a ${L}.`, s:`${w.you?'Enviaste':S+' envió'} ${num(f.a)} ${f.tok} a ${L}.`, m:'Esta dirección no aparece en ninguna lista pública, así que la describimos por lo que hace.'}),
+  recv:(f,S,w,L)=>({n:`${w.you?'Recibiste':S+' recibió'} ${num(f.a)} ${f.tok} de ${L}.`, s:`${w.you?'Te llegaron':'Le llegaron a '+S} ${num(f.a)} ${f.tok} de ${L}.`, m:f.unl?'Esta dirección no aparece en ninguna lista pública, así que la describimos por lo que hace.':'Quien lo envió tiene un nombre .skr público.'}),
+  pay:(f,S,w)=>({n:`${w.you?'Pagaste':S+' pagó'} ${num(f.a)} ${f.tok} a ${f.shop} con Solana Pay.`, s:`${w.you?'Pagaste':S+' pagó'} ${num(f.a)} ${f.tok} a ${f.shop}.`, m:'Solana Pay envía el dinero directo a la tienda, sin una compañía de tarjetas de por medio.'}),
+  approve:(f,S,w)=>({n:`Una app no listada pidió permiso para gastar ${w.you?'tus tokens':'los tokens de esta billetera'}. No se aprobó, así que nada se movió.`, s:`Una app extraña pidió mover ${w.you?'tus':'estos'} tokens. Nada se movió.`, m:'Aprueba solo solicitudes de apps que reconozcas. SKR Passport nunca te pide firmar nada.'}),
+  claim:(f,S,w)=>({n:`${w.you?'Cobraste':S+' cobró'} ${num(f.a)} SKR de recompensas de staking.`, s:`${w.you?'Recogiste':S+' recogió'} ${num(f.a)} SKR de recompensas.`, m:'Estas recompensas vienen de SKR que ya estaba en staking.'}),
+  unknown:(f,S,w)=>({n:`${w.you?'Usaste':S+' usó'} una app que no reconocemos y salieron ${num(f.a)} SOL de la billetera. Parece la creación de un juego o coleccionable.`, s:`${w.you?'Usaste':S+' usó'} una app desconocida y ${w.you?'gastaste':'gastó'} ${num(f.a)} SOL.`, m:'No podemos asociar esta app a un nombre conocido, así que es nuestra mejor lectura de lo que pasó.'}),
+  buy:(f,S,w)=>({n:`${w.you?'Compraste':S+' compró'} un coleccionable en Tensor por ${num(f.a)} SOL.`, s:`${w.you?'Compraste':S+' compró'} un coleccionable por ${num(f.a)} SOL.`, m:'Tensor es un mercado conocido de coleccionables en Solana.'}),
+  flags:{approve:'una app desconocida pidió permiso para gastar tokens', unknown:'una app no reconocida movió fondos', reported:'otros usuarios reportaron a quien lo envió'}
+ }
+};
+const ICONS_T = { send:'↗', recv:'↙' };
+/* Sample datasets (facts only; words come from templates) */
+let sigN=100; const tx=(type,f,h,conf='v',extra={})=>({type,f,h,conf,sig:fake(sigN++,88),...extra});
+const DATA = {
+ me:{you:true, who:'thomas.skr', key:'me', items:[
+  tx('swap',{a:2,in:'SOL',b:310,out:'USDC',fee:.004,app:'jupiter'},2),
+  tx('send',{a:40,tok:'USDC',to:'a1'},5),
+  tx('approve',{},14,'g',{flag:'approve',sev:'risk'}),
+  tx('stake',{a:5000,app:'skr'},20),
+  tx('pay',{a:12,tok:'USDC',shop:'Seeker Coffee',app:'pay'},28),
+  tx('recv',{a:25,tok:'USDC',from:'maya'},50),
+  tx('unknown',{a:.01},75,'g',{flag:'unknown',sev:'caution'})]},
+ maya:{you:false, who:'maya.skr', key:'maya', items:[
+  tx('swap',{a:120,in:'USDC',b:.77,out:'SOL',fee:.003,app:'orca'},1),
+  tx('recv',{a:500,tok:'USDC',from:'a2'},9),
+  tx('buy',{a:1.4,app:'tensor'},30),
+  tx('claim',{a:41.2,app:'skr'},52)]},
+ whale:{you:false, who:null, key:'whale', items:[
+  tx('stake',{a:12000000,app:'skr'},.5),
+  tx('send',{a:250000,tok:'USDC',to:'a3'},3),
+  tx('recv',{a:18000,tok:'USDC',from:'a4'},7,'g',{flag:'reported',sev:'risk'})]},
+};
+ADDR.whale={addr:fake(17,44)};
+const SUM = {
+ me:{en:'thomas.skr mostly trades on Jupiter, stakes SKR and pays at shops with Solana Pay. One risky request was blocked this week.', es:'thomas.skr sobre todo intercambia en Jupiter, hace staking de SKR y paga en tiendas con Solana Pay. Esta semana se bloqueó una solicitud riesgosa.'},
+ maya:{en:'maya.skr is a .skr name on a wallet that mostly swaps, collects and earns SKR rewards. Active for about 14 months.', es:'maya.skr es un nombre .skr de una billetera que sobre todo intercambia, colecciona y gana recompensas en SKR. Activa desde hace unos 14 meses.'},
+ whale:{en:'This wallet holds a large amount of SKR and moves big sums. It has no public name.', es:'Esta billetera tiene una gran cantidad de SKR y mueve sumas grandes. No tiene nombre público.'}
+};
+function explain(item, ds){
+  const you=ds.you, f={...item.f}; let L='', Lobj=null;
+  const ak=f.to||f.from; if(ak){ Lobj=addrLabel(ak,you); L=Lobj.unl?`<span class="addr" role="button" tabindex="0" data-addr="${ak}" aria-label="${Lobj.txt}. ${t('tapNick')}">${Lobj.nick?`<span class="nk">${Lobj.txt}</span>`:Lobj.txt}</span>`:`<b>${Lobj.txt}</b>`; f.unl=Lobj.unl; }
+  const S = you ? (LANG==='es'?'':'You') : (ds.who || (LANG==='es'?'Esta billetera':'This wallet'));
+  const out = TPL[LANG][item.type](f,S,{you},L);
+  return out;
+}
+const plain = html => html.replace(/<[^>]+>/g,'').replace(/\s+/g,' ').trim();
+function appIcon(item){
+  const k=item.f.app; if(k==='skr') return `<span class="appic" aria-hidden="true"><img src="logo.jpg" alt=""></span>`;
+  if(k&&APPS[k]) return `<span class="appic" style="background:${APPS[k][2]}" aria-hidden="true">${APPS[k][1]}</span>`;
+  if(item.type==='approve'||item.type==='unknown') return `<span class="appic unl" aria-hidden="true">?</span>`;
+  if(item.type==='send'||item.type==='recv'){ const ak=item.f.to||item.f.from; return ADDR[ak].name?`<span class="appic" style="background:#00c9a7" aria-hidden="true">${ADDR[ak].name[0].toUpperCase()}</span>`:`<span class="appic unl" aria-hidden="true">${ICONS_T[item.type]}</span>`; }
+  return `<span class="appic unl" aria-hidden="true">•</span>`;
+}
+const I_CHECK='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" aria-hidden="true"><path d="M5 12l4 4L19 6"/></svg>';
+const I_Q='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.7M12 17h.01"/></svg>';
+const I_WARN='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M12 9v4M12 17h.01M10.3 3.9L1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/></svg>';
+const I_SPK='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M11 5L6 9H3v6h3l5 4zM15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/></svg>';
+function renderItems(ds){
+  return ds.items.map((it,i)=>{
+    const e=explain(it,ds); const main = LEVEL==='simple'?e.s:e.n; const more = LEVEL==='more'?`<span class="more">${e.m}</span>`:'';
+    const flag = it.flag ? `<div class="flag ${it.sev==='caution'?'caution':''}" role="note">${I_WARN}<span>${it.sev==='caution'?t('caution'):t('risk')}: ${TPL[LANG].flags[it.flag]}</span></div>` : '';
+    const conf = it.conf==='v' ? `<span class="conf v">${I_CHECK}${t('verified')}</span>` : `<span class="conf g">${I_Q}${t('guess')}</span>`;
+    const speakText = plain(main+' '+(LEVEL==='more'?e.m:'')+' '+(it.flag?(it.sev==='caution'?t('caution'):t('risk'))+': '+TPL[LANG].flags[it.flag]:''));
+    return `<article class="glass item" aria-label="${plain(main).replace(/"/g,'&quot;')}"><div class="top">${appIcon(it)}<p class="say">${main}${more}</p></div>${flag}
+      <div class="meta2">${conf}<span>${ago(it.h)}</span></div>
+      <div class="acts"><a class="act" href="https://solscan.io/tx/${it.sig}" target="_blank" rel="noopener" aria-label="${t('solscan')} (sample transaction)">${svg('ext')}${t('solscan')}</a>
+      <button class="act speak" aria-pressed="false" data-say="${speakText.replace(/"/g,'&quot;')}">${I_SPK}<span>${t('read')}</span></button></div></article>`; }).join('');
+}
+function renderDataset(el, key, label, kind){
+  const ds=DATA[key];
+  el.innerHTML = (label?`<div class="rhead"><span class="muted" style="font-size:14px">${t('results')}</span><b>${label}</b><span class="tag">${kind}</span><span class="tag warn">${t('sample')}</span></div>`:'')+
+   `<div class="glass summary">${SUM[key][LANG]}</div><p class="sub" style="margin:0 2px 10px;font-size:13.5px">${t('tapNick')}</p>`+renderItems(ds);
+  bindItems(el);
+}
+function bindItems(el){
+  el.querySelectorAll('.addr[data-addr]').forEach(b=>{ b.onclick=()=>openNick(b.dataset.addr); b.onkeydown=e=>{ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); openNick(b.dataset.addr); } }; });
+  el.querySelectorAll('.speak').forEach(b=>b.onclick=()=>speak(b));
+}
+let speaking=null;
+function speak(b){
+  if(!('speechSynthesis' in window)){ toast(t('noSpeech')); return; }
+  speechSynthesis.cancel(); $$('.speak').forEach(x=>{x.setAttribute('aria-pressed','false');x.querySelector('span').textContent=t('read');});
+  if(speaking===b){ speaking=null; return; }
+  const u=new SpeechSynthesisUtterance(b.dataset.say); u.lang=LANG==='es'?'es-ES':'en-US'; u.rate=.95;
+  u.onend=u.onerror=()=>{ b.setAttribute('aria-pressed','false'); b.querySelector('span').textContent=t('read'); speaking=null; };
+  speaking=b; b.setAttribute('aria-pressed','true'); b.querySelector('span').textContent=t('stop'); speechSynthesis.speak(u);
+}
+/* search */
+const SAMPLES=[['maya.skr','name','maya.skr'],[ADDR.whale.addr,'wallet',ADDR.whale.addr.slice(0,4)+'…'+ADDR.whale.addr.slice(-4)],[DATA.me.items[0].sig,'tx',DATA.me.items[0].sig.slice(0,4)+'…'+DATA.me.items[0].sig.slice(-4)]];
+let lastQuery=null;
+function runSearch(q){
+  q=(q||'').trim(); if(!q) return; lastQuery=q; $('#q').value=q; const el=$('#results');
+  const short=s=>s.length>16?s.slice(0,6)+'…'+s.slice(-6):s;
+  if(/\.skr$/i.test(q)){ const nm=q.toLowerCase(); if(nm==='maya.skr'){ renderDataset(el,'maya',nm,t('name')); } else if(nm==='thomas.skr'){ renderDataset(el,'me',nm,t('name')); } else el.innerHTML=`<div class="glass empty">${STR[LANG].noMatch(q)}</div>`; }
+  else if(q===ADDR.whale.addr){ renderDataset(el,'whale',short(q),t('wallet')); }
+  else if(q===DATA.me.items[0].sig){ const ds={...DATA.me, items:[DATA.me.items[0]]}; DATA._tx=ds; SUM._tx={en:'One swap on Jupiter. It went through.',es:'Un intercambio en Jupiter. Se completó.'}; renderDataset(el,'_tx',short(q),t('tx')); }
+  else el.innerHTML=`<div class="glass empty">${STR[LANG].noMatch(q.length>40?short(q):q)}</div>`;
+}
+$('#searchForm').onsubmit=e=>{ e.preventDefault(); runSearch($('#q').value); $('#q').blur(); };
+$('#q').addEventListener('keydown',e=>{ if(e.key==='Enter'){ e.preventDefault(); $('#searchForm').requestSubmit(); } });
+function renderSamples(){ $('#samples').innerHTML=SAMPLES.map((s,i)=>`<button class="chip" data-i="${i}"><small>${t(s[1])}</small>${s[2]}</button>`).join(''); $$('#samples .chip').forEach(b=>b.onclick=()=>runSearch(SAMPLES[+b.dataset.i][0])); }
+/* nicknames */
+let nickKey=null;
+function openNick(key){ nickKey=key; const a=ADDR[key]; $('#nickWhat').textContent=addrLabel(key,true).txt.replace(/^“.*” \(.*\)$/,'')||a.addr.slice(0,6)+'…';
+  $('#nickWhat').textContent=`${a.addr.slice(0,6)}…${a.addr.slice(-6)}`; $('#nickIn').value=NICK[a.addr]||''; $('#scrim').classList.add('show'); $('#nick').classList.add('show'); setTimeout(()=>$('#nickIn').focus(),300); }
+function closeNick(){ $('#nick').classList.remove('show'); $('#scrim').classList.remove('show'); }
+function saveNick(del){ const a=ADDR[nickKey].addr, v=$('#nickIn').value.trim(); if(del||!v) delete NICK[a]; else NICK[a]=v; localStorage.setItem(NICK_LS,JSON.stringify(NICK)); closeNick(); rerender(); toast(del||!v?t('nickRemoved'):t('nickSaved')); }
+$('#nickSave').onclick=()=>saveNick(false); $('#nickDel').onclick=()=>saveNick(true);
+$('#nickIn').addEventListener('keydown',e=>{ if(e.key==='Enter') saveNick(false); });
+/* language + level */
+function applyLang(){
+  document.documentElement.lang=LANG; $$('[data-t]').forEach(el=>{ const v=STR[LANG][el.dataset.t]; if(typeof v==='string') el.textContent=v; });
+  $('#q').placeholder=t('ph'); $('#q').setAttribute('aria-label',t('ph'));
+  $$('#langs button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.g===LANG));
+  const f={a:2,in:'SOL',b:310,out:'USDC',fee:.004,app:'jupiter'}; const keep=LANG;
+  const pair=['en','es'].map(g=>{ LANG=g; const s=TPL[g].swap(f,g==='es'?'':'You',{you:true}).n; return `<div><span>${g.toUpperCase()}</span>${s}</div>`; }).join(''); LANG=keep;
+  $('#langnote').innerHTML=`<b>${t('langTitle')}</b>${t('langBody')}<div class="pair">${pair}</div>`;
+  renderSamples(); rerender();
+}
+function rerender(){ if(lastQuery) runSearch(lastQuery); renderDataset($('#ownScan'),'me',null,null); }
+$$('#langs button').forEach(b=>b.onclick=()=>{ LANG=b.dataset.g; applyLang(); });
+$$('#levels button').forEach(b=>b.onclick=()=>{ LEVEL = LEVEL===b.dataset.l ? 'normal' : b.dataset.l; $$('#levels button').forEach(x=>x.setAttribute('aria-pressed',x.dataset.l===LEVEL)); rerender(); });
 
 /* ---------- THREE: 3D card ---------- */
 let gl=true, renderer;
@@ -244,7 +406,7 @@ function trophyReveal(kind,label){
 }
 
 /* ---------- Trophy shelf (second small renderer) ---------- */
-const TRO=[['cup','Finished tutorial','Earned for completing the 5-step walkthrough.'],['swap','First swap','Your first token swap, explained in plain English.'],['coin','SKR holder','Held SKR in your connected wallet.'],['gem','7-day streak','Checked in seven days in a row. Next: 30 days.']];
+const TRO=[['cup','Finished tutorial','Earned for completing the 5-step walkthrough.'],['swap','First swap','Your first token swap, explained in plain English.'],['coin','SKR holder','Held SKR in your connected wallet.'],['gem','First search','Explained your first wallet with SeekerScan.']];
 let tro=null;
 function initShelf(){
   if(!gl||tro)return; const el=$('#shelf'); const r2=new THREE.WebGLRenderer({antialias:true,alpha:true}); r2.setPixelRatio(Math.min(devicePixelRatio,2)); r2.outputColorSpace=THREE.SRGBColorSpace; r2.toneMapping=THREE.ACESFilmicToneMapping;
@@ -269,40 +431,28 @@ function selTro(i){ tro.sel=i; $$('#troLabels button').forEach((b,k)=>b.setAttri
 function sizeShelf(){ if(!tro)return; const w=tro.el.clientWidth,h=tro.el.clientHeight; if(!w)return; tro.r2.setSize(w,h,false); tro.cam.aspect=w/h; tro.cam.position.z=Math.max(3.2,1.5/Math.tan(THREE.MathUtils.degToRad(15))/tro.cam.aspect); tro.cam.updateProjectionMatrix(); }
 
 /* ---------- Loop ---------- */
-let tab='home', last=performance.now(), T=0, tutOpen=false;
+let tab='scan', last=performance.now(), T=0, tutOpen=false;
 function loop(now){
   requestAnimationFrame(loop); const dt=Math.min((now-last)/1000,.05); last=now; T+=dt;
-  if(!gl||document.hidden)return;
-  if(tab==='home'||tab==='pass'){
-    if(settling==='inertia'){ rotY+=velY; velY*=.93; if(Math.abs(velY)<.004){ target=nearestFace(rotY); settling=true; } }
-    else if(settling===true){ rotY+=(target-rotY)*(reduce?1:.12); }
-    if(!dragging) rotX+=(0-rotX)*.1;
-    pulse*=.9; const idle=reduce?0:1;
-    card.rotation.set(rotX+Math.sin(T*.8)*.04*idle, rotY+Math.sin(T*.5)*.06*idle, Math.sin(T*.6)*.015*idle);
-    card.position.y=Math.sin(T*1.1)*.025*idle; card.scale.setScalar(1-pulse*.05);
-    sheenMats.forEach(m=>m.uniforms.uShift.value=.65+Math.sin(card.rotation.y)*.6+card.rotation.x*.8+Math.sin(T*.35)*.15);
-    for(let i=fx.length-1;i>=0;i--){ const f=fx[i]; f.t+=dt; const k=Math.min(f.t/f.dur,1); f.up(dt,k); if(k>=1){ f.end(); fx.splice(i,1);} }
-    renderer.render(scene,camera);
-  }
-  if(tab==='pass'&&tro){ tro.items.forEach((m,i)=>{ m.rotation.y=(reduce?0:T*.6)+i+tro.spin; const s=i===tro.sel?1.15:.9; m.scale.setScalar(m.scale.x+(s-m.scale.x)*.15); m.position.y=i===tro.sel?Math.sin(T*2)*.03+.03:0; }); tro.glow.material.color.set(accent()); tro.r2.render(tro.sc,tro.cam); }
+  if(!gl||document.hidden||tab!=='pass')return;
+  if(settling==='inertia'){ rotY+=velY; velY*=.93; if(Math.abs(velY)<.004){ target=nearestFace(rotY); settling=true; } }
+  else if(settling===true){ rotY+=(target-rotY)*(reduce?1:.12); }
+  if(!dragging) rotX+=(0-rotX)*.1;
+  pulse*=.9; const idle=reduce?0:1;
+  card.rotation.set(rotX+Math.sin(T*.8)*.04*idle, rotY+Math.sin(T*.5)*.06*idle, Math.sin(T*.6)*.015*idle);
+  card.position.y=Math.sin(T*1.1)*.025*idle; card.scale.setScalar(1-pulse*.05);
+  sheenMats.forEach(m=>m.uniforms.uShift.value=.65+Math.sin(card.rotation.y)*.6+card.rotation.x*.8+Math.sin(T*.35)*.15);
+  for(let i=fx.length-1;i>=0;i--){ const f=fx[i]; f.t+=dt; const k=Math.min(f.t/f.dur,1); f.up(dt,k); if(k>=1){ f.end(); fx.splice(i,1);} }
+  renderer.render(scene,camera);
+  if(tro){ tro.items.forEach((m,i)=>{ m.rotation.y=(reduce?0:T*.6)+i+tro.spin; const s=i===tro.sel?1.15:.9; m.scale.setScalar(m.scale.x+(s-m.scale.x)*.15); m.position.y=i===tro.sel?Math.sin(T*2)*.03+.03:0; }); tro.glow.material.color.set(accent()); tro.r2.render(tro.sc,tro.cam); }
 }
 
 /* ---------- Tabs ---------- */
-function go(t){ tab=t; $$('nav.tabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.tab===t)); $$('.view').forEach(v=>v.classList.toggle('active',v.id==='v-'+t)); $('#main').scrollTop=0;
-  if(t==='home'){ mountCard('#homeStage'); showFace(false); }
-  if(t==='pass'){ mountCard('#passStage'); showFace(true); initShelf(); requestAnimationFrame(sizeShelf); } }
+function go(tb){ tab=tb; $$('nav.tabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.tab===tb)); $$('.view').forEach(v=>v.classList.toggle('active',v.id==='v-'+tb)); $('#main').scrollTop=0;
+  if(tb==='pass'){ mountCard('#passStage'); initShelf(); requestAnimationFrame(()=>{resize();sizeShelf();}); } }
 $$('nav.tabs button').forEach(b=>b.onclick=()=>{ if(tutOpen) endTut(false); go(b.dataset.tab); });
 $$('[data-go]').forEach(b=>b.onclick=()=>go(b.dataset.go));
 $('#flipBtn').onclick=flip;
-
-/* ---------- Check in ---------- */
-$('#checkin').onclick=()=>{
-  if(S.lastCheck===today){ toast(`Already checked in today. Come back tomorrow for day ${S.streak+1}.`); return; }
-  showFace(false);
-  setTimeout(()=>stampDrop(()=>{ S.streak++; S.lastCheck=today; save();
-    extraStamps=[['Day '+S.streak,'Check-in',new Date().toLocaleString('en',{month:'short'}).toUpperCase()+' '+new Date().getFullYear(),accent(),-.1]];
-    redraw(); renderStamps(); renderWeek(); toast(`Day ${S.streak} checked in. Next trophy at 30 days.`); if(navigator.vibrate)navigator.vibrate(30); }), gl&&!reduce?350:0);
-};
 
 /* ---------- Edit card sheet ---------- */
 function avatarCanvas(i){ const c=document.createElement('canvas'); c.width=c.height=116; drawAvatar(c.getContext('2d'),i,58,58,58,false); return c; }
@@ -318,38 +468,40 @@ function renderSheet(){
 }
 function openSheet(){ renderSheet(); $('#scrim').classList.add('show'); $('#sheet').classList.add('show'); showFace(false); $('#sheetDone').focus(); }
 function closeSheet(){ $('#scrim').classList.remove('show'); $('#sheet').classList.remove('show'); toast('Card updated.'); }
-$('#editBtn').onclick=openSheet; $('#sheetDone').onclick=closeSheet; $('#scrim').onclick=closeSheet;
-document.addEventListener('keydown',e=>{ if(e.key==='Escape'&&$('#sheet').classList.contains('show')) closeSheet(); });
+$('#editBtn').onclick=openSheet; $('#sheetDone').onclick=closeSheet;
+$('#scrim').onclick=()=>{ if($('#nick').classList.contains('show')) closeNick(); else closeSheet(); };
+document.addEventListener('keydown',e=>{ if(e.key!=='Escape')return; if($('#nick').classList.contains('show')) closeNick(); else if($('#sheet').classList.contains('show')) closeSheet(); });
 
 /* ---------- Tutorial ---------- */
 let step=0;
 const STEPS=[
- ()=>({t:'Meet your SKR Passport',p:'Part business card, part passport: your onchain life in plain English. This is a sample card. Drag it to spin, or tap to flip it.',a:'Create your passport'}),
- ()=>({t:'Connect your wallet',p:'Read-only. We never ask you to sign anything. (This step is a mock in the preview.)',html:`<div class="wallets">${[['Seed Vault','Built into your Seeker'],['Phantom','Mobile Wallet Adapter'],['Solflare','Mobile Wallet Adapter']].map(w=>`<button class="wallet"><span class="lic">${svg('wallet')}</span><span>${w[0]}<small>${w[1]}</small></span></button>`).join('')}</div>`}),
- ()=>({t:'Your first explained transaction',p:'Raw blockchain data goes in. A sentence you can actually read comes out.',html:`<div class="txdemo"><div class="rawtx mono">ix: JUP6…route · in: 2000000000 lamports (wSOL)<br>out: 310000000 (EPjF…USDC) · fee: 5000 + prio</div><div class="arrow">▼ EXPLAINED</div><div class="plain" id="typed"></div></div>`,a:'Looks good'}),
- ()=>({t:'Pick your color',p:'You choose your color, badge and photo. We take care of the rest.',html:`<div class="swatches" style="margin-bottom:16px" id="tsw">${COLORS.map((c,i)=>`<button class="sw" aria-label="${c[0]}" aria-checked="${S.color===i}" data-i="${i}"><span style="background:${c[1]}"></span></button>`).join('')}</div>`,a:'Use this color'}),
- ()=>({t:'Trophy earned!',p:'<b>Finished tutorial</b> is the first trophy on your shelf. Check in daily to grow your streak and earn more.',a:'Open my passport'})];
+ ()=>({tab:'pass',t:'Meet your SKR Passport',p:'Part business card, part passport. This is a sample card: drag it to spin, or tap to flip it.',a:'Create your passport'}),
+ ()=>({tab:'scan',t:'Search a .skr name',p:'SeekerScan explains any wallet in plain words. Try a sample:',html:`<button class="tsearch" id="tq" style="width:100%"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><span>Search <b style="color:#fff">maya.skr</b></span></button>`}),
+ ()=>({tab:'scan',t:'Plain words, no raw data',p:'One clear sentence per action, with a confidence label, a Solscan link and Read aloud.',html:`<div class="tquote">${(()=>{const d=DATA.maya;return plain(explain(d.items[0],d).n);})()}</div>`,a:'Next'}),
+ ()=>({tab:'scan',t:'Connect your wallet',p:'Read-only. We never ask you to sign anything. (This step is a mock in the preview.)',html:`<div class="wallets">${[['Seed Vault','Built into your Seeker'],['Phantom','Mobile Wallet Adapter'],['Solflare','Mobile Wallet Adapter']].map(w=>`<button class="wallet"><span class="lic">${svg('wallet')}</span><span>${w[0]}<small>${w[1]}</small></span></button>`).join('')}</div>`}),
+ ()=>({tab:'pass',t:'Your passport is ready',p:'<b>Finished tutorial</b> is your first trophy. Your own SeekerScan page is right below your card.',a:'Open my passport'})];
 function renderTut(){
-  const s=STEPS[step](); $('#tdots').innerHTML=STEPS.map((_,i)=>`<i class="${i<=step?'on':''}"></i>`).join('');
+  const s=STEPS[step](); if(tab!==s.tab) go(s.tab);
+  $('#tdots').innerHTML=STEPS.map((_,i)=>`<i class="${i<=step?'on':''}"></i>`).join('');
   $('#tbody').innerHTML=`<h3 class="display" id="tutT">${s.t}</h3><p>${s.p}</p>${s.html||''}${s.a?`<button class="btn" id="tnext">${s.a}</button>`:''}`;
   $('#tskip').style.visibility=step===4?'hidden':'visible';
   if(s.a) $('#tnext').onclick=nextStep;
-  if(step===1) $$('.wallet').forEach(b=>b.onclick=()=>{ $$('.wallet').forEach(x=>x.disabled=true); b.insertAdjacentHTML('beforeend','<span class="spin" role="status" aria-label="Connecting"></span>');
+  if(step===1) $('#tq').onclick=()=>{ runSearch('maya.skr'); setTimeout(nextStep,350); };
+  if(step===3) $$('.wallet').forEach(b=>b.onclick=()=>{ $$('.wallet').forEach(x=>x.disabled=true); b.insertAdjacentHTML('beforeend','<span class="spin" role="status" aria-label="Connecting"></span>');
     setTimeout(()=>{ b.querySelector('.spin').remove(); b.insertAdjacentHTML('beforeend','<span class="mono" style="margin-left:auto;color:var(--accent);font-size:12px">7xKX…9fQa ✓</span>'); sampleMode=false; redraw(); setTimeout(nextStep,700); },1100); });
-  if(step===2){ const txt='You swapped <b>2 SOL</b> for <b>310 USDC</b> on Jupiter, about $0.004 in fees.'; const el=$('#typed'); if(reduce||Q.has('still')){el.innerHTML=txt;return;}
-    const plain=txt.replace(/<[^>]+>/g,''); let i=0; const iv=setInterval(()=>{ i+=2; el.textContent=plain.slice(0,i); if(i>=plain.length){clearInterval(iv); el.innerHTML=txt;} },28); }
-  if(step===3) $$('#tsw .sw').forEach(b=>b.onclick=()=>{ S.color=+b.dataset.i; applyAccent(); redraw(); $$('#tsw .sw').forEach(x=>x.setAttribute('aria-checked',x===b)); });
-  if(step===4) setTimeout(()=>trophyReveal('cup','Finished tutorial'),250);
+  if(step===4){ sampleMode=false; redraw(); showFace(false); setTimeout(()=>stampDrop(()=>{}),300); setTimeout(()=>trophyReveal('cup','Finished tutorial'),1500); }
 }
 function nextStep(){ if(step===4){ endTut(true); return; } step++; renderTut(); }
-function openTut(at=0){ tutOpen=true; step=at; sampleMode=at<2; redraw(); go('home'); $('#tut').classList.add('show'); renderTut(); }
+function openTut(at=0){ tutOpen=true; step=at; sampleMode=at<3; redraw(); $('#tut').classList.add('show'); renderTut(); }
 function endTut(toPass){ tutOpen=false; sampleMode=false; S.tutorialDone=true; save(); redraw(); $('#tut').classList.remove('show'); if(toPass){ go('pass'); toast('Welcome to your passport.'); } }
 $('#tskip').onclick=()=>endTut(false);
 $('#replay').onclick=()=>openTut(0);
-$('#reset').onclick=()=>{ localStorage.removeItem(LS); location.href=location.pathname; };
+$('#reset').onclick=()=>{ localStorage.removeItem(LS); localStorage.removeItem(NICK_LS); location.href=location.pathname; };
 
 /* ---------- Boot ---------- */
-applyAccent(); redraw(); renderWeek(); renderStamps(); mountCard('#homeStage'); requestAnimationFrame(loop);
+applyAccent(); redraw(); renderStamps(); applyLang(); requestAnimationFrame(loop);
 const qt=Q.get('tab'); if(qt) go(qt);
-if(Q.has('tutorial')) openTut(+Q.get('tutorial')||0); else if(!S.tutorialDone && !qt) openTut(0);
+if(Q.get('q')) runSearch(Q.get('q')==='sample'?'maya.skr':Q.get('q'));
+if(Q.has('tutorial')) openTut(+Q.get('tutorial')||0); else if(!S.tutorialDone && !qt && !Q.get('q')) openTut(0);
 if(Q.has('angle')){ rotY=target=+Q.get('angle'); }
+if(Q.has('scroll')) setTimeout(()=>{ const el=$(Q.get('scroll')); if(el) $('#main').scrollTop=el.offsetTop-70; },300);

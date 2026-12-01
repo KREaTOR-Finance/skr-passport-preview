@@ -15,22 +15,30 @@
 <div class="app" id="app">
   <header class="strip" aria-label="SKR at a glance (sample data)">
     <img src="logo.jpg" alt="SKR">
-    <button class="pill" data-go="home" aria-label="SKR price, sample"><small>SKR</small><span class="mono">$0.0214</span><span class="up">▲3.2%</span></button>
-    <button class="pill" data-go="home" aria-label="Percent of supply staked, sample"><small>Staked</small><span class="mono">41.8%</span></button>
-    <button class="pill" data-go="home" aria-label="Check-in streak"><svg viewBox="0 0 24 24" fill="#ffb547"><path d="M12 2c1 4 5 5.5 5 10.5A5 5 0 0 1 7 12.5c0-2 1-3.5 2-4.5 0 2 1 3 2 3 0-3-1-6 1-9z"/></svg><span class="mono" id="sStreak">7</span></button>
+    <button class="pill" data-go="scan" aria-label="SKR price, sample"><small>SKR</small><span class="mono">$0.0214</span><span class="up">▲3.2%</span></button>
+    <button class="pill" data-go="scan" aria-label="Percent of supply staked, sample"><small>Staked</small><span class="mono">41.8%</span></button>
+    
     <span class="sp"></span><span class="prev-chip" title="Design preview, sample data">PREVIEW</span>
   </header>
 
   <main id="main">
-    <section class="view active" id="v-home" aria-label="Home">
-      <p class="sub" id="greet">Good evening</p>
-      <h1 class="display">Your passport</h1>
-      <div class="stage" id="homeStage">
-        <div class="nogl" id="nogl">3D needs WebGL. Your card details are in the Passport tab.</div>
-        <div class="hint" aria-hidden="true"><span>⟲ Drag to spin</span><span>◐ Tap to flip</span></div>
+    <section class="view active" id="v-scan" aria-label="SeekerScan">
+      <h1 class="display"><span data-t="scanTitle">SeekerScan</span></h1>
+      <p class="sub" data-t="scanSub">Any wallet, explained in plain words.</p>
+      <form class="search" id="searchForm" role="search">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+        <textarea id="q" rows="2" autocomplete="off" spellcheck="false" enterkeyhint="search" aria-label="Search any wallet, transaction, or .skr name" placeholder="Search any wallet, transaction, or .skr name"></textarea>
+        <button type="submit" class="go" data-t="go">Go</button>
+      </form>
+      <div class="chips samples" id="samples" aria-label="Sample searches"></div>
+      <div class="toolbar">
+        <div class="seg big-seg" role="group" aria-label="Explanation level" id="levels">
+          <button aria-pressed="false" data-l="simple" data-t="simpler">Explain simpler</button>
+          <button aria-pressed="false" data-l="more" data-t="more">Show more detail</button>
+        </div>
+        <div class="seg" role="group" aria-label="Language" id="langs"><button data-g="en" aria-pressed="true">EN</button><button data-g="es" aria-pressed="false">ES</button></div>
       </div>
-      <button class="btn" id="checkin" aria-live="polite"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M5 12l4 4L19 6"/></svg><span>Check in · Day 8</span></button>
-      <div class="week" id="week" aria-label="This week's check-ins"></div>
+      <div id="results" aria-live="polite"></div>
 
       <h2>SKR live <span class="tag warn">Sample data</span></h2>
       <div class="glass m">
@@ -77,26 +85,19 @@
       <p class="note">Every number on this screen is SAMPLE DATA for the design preview. The real app would read public onchain and exchange data.</p>
     </section>
 
-    <section class="view" id="v-news" aria-label="News">
-      <h1 class="display">SKR News</h1>
-      <p class="sub">AI-written summaries of SKR happenings. Each item links to its source.</p>
-      <div class="banner" role="note"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 9v4M12 17h.01M10.3 3.9L1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/></svg><span><b>Sample content.</b> These stories are placeholders to show the layout, not real news. The live feed would summarize posts and onchain events and always link the source.</span></div>
-      <div class="chips" role="group" aria-label="Filter news" id="chips"></div>
-      <div id="feed"></div>
-    </section>
-
     <section class="view" id="v-pass" aria-label="Passport">
       <h1 class="display">Passport</h1>
-      <p class="sub">The back of your card: stamps, your explained ledger and trophies.</p>
-      <div class="stage" id="passStage" style="height:270px"><div class="hint" aria-hidden="true"><span>⟲ Drag to spin</span><span>◐ Tap to flip</span></div></div>
+      <p class="sub">Your card, your own SeekerScan page, stamps and trophies.</p>
+      <div class="stage" id="passStage" style="height:260px"><div class="hint" aria-hidden="true"><span>⟲ Drag to spin</span><span>◐ Tap to flip</span></div></div>
       <div class="pass-actions">
         <button class="btn ghost" id="flipBtn"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12a9 9 0 0 1 15-6.7L21 8M21 3v5h-5M21 12a9 9 0 0 1-15 6.7L3 16M3 21v-5h5"/></svg>Flip card</button>
         <button class="btn" id="editBtn"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg>Edit card</button>
       </div>
+      <h2><span data-t="yourScan">Your SeekerScan</span> <span class="tag">thomas.skr</span></h2>
+      <div id="ownScan"></div>
       <h2>Stamps <span class="muted" style="font-size:12px;font-weight:500" id="stampCount">4 collected</span></h2>
       <div class="stamps" id="stamps"></div>
-      <h2>Explained ledger <span class="tag">Plain English</span></h2>
-      <div class="glass"><ul class="ledger" id="ledger"></ul></div>
+      
       <h2>Trophy shelf <span class="muted" style="font-size:12px;font-weight:500">Earned only · drag to rotate</span></h2>
       <div class="glass">
         <div class="shelf" id="shelf"></div>
@@ -110,16 +111,17 @@
       <h1 class="display">Solana Mobile</h1>
       <p class="sub">Official links only. Each one was checked before it went in.</p>
       <div class="links" id="links"></div>
+      <div class="glass langnote" id="langnote"></div>
       <div class="row" style="margin-top:18px"><button class="btn ghost" id="replay">Replay tutorial</button><button class="btn ghost" id="reset">Reset preview</button></div>
       <p class="note">SKR Passport design preview · not affiliated with or endorsed by Solana Mobile.</p>
     </section>
   </main>
 
   <nav class="tabs" role="tablist" aria-label="Main">
-    <button role="tab" aria-selected="true" data-tab="home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 10.5L12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>Home</button>
-    <button role="tab" aria-selected="false" data-tab="news"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 8h10M7 12h10M7 16h6"/></svg>News</button>
-    <button role="tab" aria-selected="false" data-tab="pass"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="2.5" width="16" height="19" rx="2"/><circle cx="12" cy="10" r="3.5"/><path d="M8 17h8"/></svg>Passport</button>
-    <button role="tab" aria-selected="false" data-tab="links"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10 14a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-1 1M14 10a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l1-1"/></svg>Links</button>
+    <button role="tab" aria-selected="true" data-tab="scan"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><span data-t="tabScan">Scan</span></button>
+    
+    <button role="tab" aria-selected="false" data-tab="pass"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="2.5" width="16" height="19" rx="2"/><circle cx="12" cy="10" r="3.5"/><path d="M8 17h8"/></svg><span data-t="tabPass">Passport</span></button>
+    <button role="tab" aria-selected="false" data-tab="links"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10 14a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-1 1M14 10a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l1-1"/></svg><span data-t="tabLinks">Links</span></button>
   </nav>
 
   <div class="scrim" id="scrim"></div>
@@ -134,6 +136,15 @@
     <p class="fineprint">Name, handle and title come from your .skr profile. Photos stay on your phone in this preview.</p>
   </div>
 
+  <div class="sheet" id="nick" role="dialog" aria-modal="true" aria-labelledby="nickT">
+    <div class="grab"></div>
+    <h3 class="display" id="nickT" data-t="nickTitle">Nickname this address</h3>
+    <p class="sub" id="nickWhat"></p>
+    <label class="lbl" for="nickIn" data-t="nickLabel">Nickname</label>
+    <input id="nickIn" class="nickin" maxlength="24" autocomplete="off">
+    <p class="private"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg><span data-t="nickPrivate">Private to you. Saved only on this phone and never shared.</span></p>
+    <div class="row"><button class="btn ghost" id="nickDel" data-t="remove">Remove</button><button class="btn" id="nickSave" data-t="save">Save</button></div>
+  </div>
   <div class="tut" id="tut" role="dialog" aria-modal="false" aria-labelledby="tutT">
     <div class="tut-top"><div class="dots" id="tdots"></div><button class="skip" id="tskip">Skip</button></div>
     <div id="tbody"></div>
