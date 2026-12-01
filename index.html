@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0a0a0a">
+<title>SKR Passport · Design Preview</title>
+<link rel="icon" href="logo.jpg">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Syne:ital,wght@0,700;0,800;1,700;1,800&family=Outfit:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="app.css">
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
+</head>
+<body>
+<div class="app" id="app">
+  <header class="strip" aria-label="SKR at a glance (sample data)">
+    <img src="logo.jpg" alt="SKR">
+    <button class="pill" data-go="home" aria-label="SKR price, sample"><small>SKR</small><span class="mono">$0.0214</span><span class="up">▲3.2%</span></button>
+    <button class="pill" data-go="home" aria-label="Percent of supply staked, sample"><small>Staked</small><span class="mono">41.8%</span></button>
+    <button class="pill" data-go="home" aria-label="Check-in streak"><svg viewBox="0 0 24 24" fill="#ffb547"><path d="M12 2c1 4 5 5.5 5 10.5A5 5 0 0 1 7 12.5c0-2 1-3.5 2-4.5 0 2 1 3 2 3 0-3-1-6 1-9z"/></svg><span class="mono" id="sStreak">7</span></button>
+    <span class="sp"></span><span class="prev-chip" title="Design preview, sample data">PREVIEW</span>
+  </header>
+
+  <main id="main">
+    <section class="view active" id="v-home" aria-label="Home">
+      <p class="sub" id="greet">Good evening</p>
+      <h1 class="display">Your passport</h1>
+      <div class="stage" id="homeStage">
+        <div class="nogl" id="nogl">3D needs WebGL. Your card details are in the Passport tab.</div>
+        <div class="hint" aria-hidden="true"><span>⟲ Drag to spin</span><span>◐ Tap to flip</span></div>
+      </div>
+      <button class="btn" id="checkin" aria-live="polite"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M5 12l4 4L19 6"/></svg><span>Check in · Day 8</span></button>
+      <div class="week" id="week" aria-label="This week's check-ins"></div>
+
+      <h2>SKR live <span class="tag warn">Sample data</span></h2>
+      <div class="glass m">
+        <div class="m-head"><b>Price</b><div class="seg" role="group" aria-label="Chart range"><button aria-pressed="false" data-r="1">1H</button><button aria-pressed="true" data-r="24">24H</button><button aria-pressed="false" data-r="7">7D</button></div></div>
+        <div style="display:flex;align-items:baseline;gap:10px"><span class="big">$0.0214</span><span class="chg up" id="rangeChg">▲ 3.2%</span></div>
+        <svg class="spark" id="spark" viewBox="0 0 300 70" preserveAspectRatio="none" aria-hidden="true"></svg>
+        <table aria-label="Price by exchange (sample)">
+          <tr><td><span class="ex"><i style="background:#c7f284">J</i>Jupiter</span></td><td class="mono">$0.02141</td></tr>
+          <tr><td><span class="ex"><i style="background:#9b7bff">R</i>Raydium</span></td><td class="mono">$0.02138</td></tr>
+          <tr><td><span class="ex"><i style="background:#ffd166">O</i>Orca</span></td><td class="mono">$0.02146</td></tr>
+          <tr><td><span class="ex"><i style="background:#ff8a65">M</i>Meteora</span></td><td class="mono">$0.02133</td></tr>
+        </table>
+        <div class="spread"><span class="muted">Spread, high vs low</span><b class="mono">0.61% · Orca vs Meteora</b></div>
+      </div>
+      <div class="glass m">
+        <div class="m-head"><b>24h volume</b><span class="chg up">▲ 18%</span></div>
+        <span class="big">$1.84M</span>
+        <div class="bar" role="img" aria-label="58 percent buys, 42 percent sells"><span style="width:58%"></span><span style="width:42%"></span></div>
+        <div class="legend"><span class="up">Buys 58% · $1.07M</span><span class="down">Sells 42% · $0.77M</span></div>
+        <div class="grid2" style="margin-top:10px"><div class="kv"><small>Trades</small><b>12,408</b></div><div class="kv"><small>Largest trade</small><b>$48.2K</b></div></div>
+      </div>
+      <div class="glass m">
+        <div class="m-head"><b>Staking</b><span class="tag">Net inflow</span></div>
+        <div style="display:flex;align-items:baseline;gap:8px"><span class="big">4.18B</span><span class="muted" style="font-size:13px">SKR staked · 41.8% of supply</span></div>
+        <div class="grid2" style="margin-top:10px">
+          <div class="kv"><small>Stakes today</small><b class="up">+38.6M</b></div>
+          <div class="kv"><small>Unstakes today</small><b class="down">−21.1M</b></div>
+          <div class="kv"><small>Net flow</small><b class="up">+17.5M</b></div>
+          <div class="kv"><small>Reward rate</small><b>~ 9.4% APY</b></div>
+        </div>
+      </div>
+      <div class="glass m">
+        <div class="m-head"><b>Holders</b><span class="chg up">+1,262 today</span></div>
+        <div class="ringwrap">
+          <svg width="78" height="78" viewBox="0 0 42 42" role="img" aria-label="Top 10 hold 31 percent"><circle cx="21" cy="21" r="15.9" fill="none" stroke="rgba(255,255,255,.1)" stroke-width="5"/><circle cx="21" cy="21" r="15.9" fill="none" stroke="var(--accent)" stroke-width="5" stroke-dasharray="31 69" stroke-dashoffset="25" stroke-linecap="round"/><text x="21" y="24" text-anchor="middle" font-size="8" fill="#f0f0f0" font-family="JetBrains Mono">31%</text></svg>
+          <div><span class="big">186,940</span><div class="muted" style="font-size:13px">holders · top 10 wallets hold 31%</div></div>
+        </div>
+      </div>
+      <div class="glass m">
+        <div class="m-head"><b>Whale ticker</b><span class="muted" style="font-size:11.5px">moves over 1M SKR</span></div>
+        <div class="ticker" aria-hidden="true"><div id="tick"></div></div>
+        <ul class="whales" id="whales"></ul>
+      </div>
+      <p class="note">Every number on this screen is SAMPLE DATA for the design preview. The real app would read public onchain and exchange data.</p>
+    </section>
+
+    <section class="view" id="v-news" aria-label="News">
+      <h1 class="display">SKR News</h1>
+      <p class="sub">AI-written summaries of SKR happenings. Each item links to its source.</p>
+      <div class="banner" role="note"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 9v4M12 17h.01M10.3 3.9L1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/></svg><span><b>Sample content.</b> These stories are placeholders to show the layout, not real news. The live feed would summarize posts and onchain events and always link the source.</span></div>
+      <div class="chips" role="group" aria-label="Filter news" id="chips"></div>
+      <div id="feed"></div>
+    </section>
+
+    <section class="view" id="v-pass" aria-label="Passport">
+      <h1 class="display">Passport</h1>
+      <p class="sub">The back of your card: stamps, your explained ledger and trophies.</p>
+      <div class="stage" id="passStage" style="height:270px"><div class="hint" aria-hidden="true"><span>⟲ Drag to spin</span><span>◐ Tap to flip</span></div></div>
+      <div class="pass-actions">
+        <button class="btn ghost" id="flipBtn"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12a9 9 0 0 1 15-6.7L21 8M21 3v5h-5M21 12a9 9 0 0 1-15 6.7L3 16M3 21v-5h5"/></svg>Flip card</button>
+        <button class="btn" id="editBtn"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg>Edit card</button>
+      </div>
+      <h2>Stamps <span class="muted" style="font-size:12px;font-weight:500" id="stampCount">4 collected</span></h2>
+      <div class="stamps" id="stamps"></div>
+      <h2>Explained ledger <span class="tag">Plain English</span></h2>
+      <div class="glass"><ul class="ledger" id="ledger"></ul></div>
+      <h2>Trophy shelf <span class="muted" style="font-size:12px;font-weight:500">Earned only · drag to rotate</span></h2>
+      <div class="glass">
+        <div class="shelf" id="shelf"></div>
+        <div class="tro-labels" id="troLabels"></div>
+        <div class="tro-desc" id="troDesc" aria-live="polite"></div>
+      </div>
+      <div class="ro"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg><span><b style="color:var(--text)">Read-only.</b> SKR Passport never asks you to sign anything. It only reads public wallet activity.</span></div>
+    </section>
+
+    <section class="view" id="v-links" aria-label="Links">
+      <h1 class="display">Solana Mobile</h1>
+      <p class="sub">Official links only. Each one was checked before it went in.</p>
+      <div class="links" id="links"></div>
+      <div class="row" style="margin-top:18px"><button class="btn ghost" id="replay">Replay tutorial</button><button class="btn ghost" id="reset">Reset preview</button></div>
+      <p class="note">SKR Passport design preview · not affiliated with or endorsed by Solana Mobile.</p>
+    </section>
+  </main>
+
+  <nav class="tabs" role="tablist" aria-label="Main">
+    <button role="tab" aria-selected="true" data-tab="home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 10.5L12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>Home</button>
+    <button role="tab" aria-selected="false" data-tab="news"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 8h10M7 12h10M7 16h6"/></svg>News</button>
+    <button role="tab" aria-selected="false" data-tab="pass"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="2.5" width="16" height="19" rx="2"/><circle cx="12" cy="10" r="3.5"/><path d="M8 17h8"/></svg>Passport</button>
+    <button role="tab" aria-selected="false" data-tab="links"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10 14a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-1 1M14 10a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l1-1"/></svg>Links</button>
+  </nav>
+
+  <div class="scrim" id="scrim"></div>
+  <div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="sheetT">
+    <div class="grab"></div>
+    <h3 class="display" id="sheetT">Edit card</h3>
+    <p class="sub">You choose three things. We keep the rest consistent so every passport looks premium.</p>
+    <div class="lbl">Profile picture</div><div class="avatars" role="radiogroup" aria-label="Profile picture" id="avatars"></div>
+    <div class="lbl">Accent color</div><div class="swatches" role="radiogroup" aria-label="Accent color" id="swatches"></div>
+    <div class="lbl">Badge</div><div class="opts" role="radiogroup" aria-label="Badge" id="badges"></div>
+    <button class="btn" id="sheetDone" style="margin-top:20px">Done</button>
+    <p class="fineprint">Name, handle and title come from your .skr profile. Photos stay on your phone in this preview.</p>
+  </div>
+
+  <div class="tut" id="tut" role="dialog" aria-modal="false" aria-labelledby="tutT">
+    <div class="tut-top"><div class="dots" id="tdots"></div><button class="skip" id="tskip">Skip</button></div>
+    <div id="tbody"></div>
+  </div>
+  <div class="toast" id="toast" role="status"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M5 12l4 4L19 6"/></svg><span></span></div>
+</div>
+<script type="module" src="app.js"></script>
+</body>
+</html>
