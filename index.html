@@ -6,8 +6,8 @@
 <meta name="theme-color" content="#0a0a0a">
 <title>SKR Passport · Design Preview</title>
 <link rel="icon" href="logo.jpg">
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Syne:ital,wght@0,700;0,800;1,700;1,800&family=Outfit:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<link rel="preload" href="fonts/inter-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/jetbrains-mono-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="app.css">
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
 </head>
@@ -43,7 +43,7 @@
       <h2>SKR live <span class="tag warn">Sample data</span></h2>
       <div class="glass m">
         <div class="m-head"><b>Price</b><div class="seg" role="group" aria-label="Chart range"><button aria-pressed="false" data-r="1">1H</button><button aria-pressed="true" data-r="24">24H</button><button aria-pressed="false" data-r="7">7D</button></div></div>
-        <div style="display:flex;align-items:baseline;gap:10px"><span class="big">$0.0214</span><span class="chg up" id="rangeChg">▲ 3.2%</span></div>
+        <div style="display:flex;align-items:baseline;gap:10px"><span class="big" data-flip="price" data-text="$0.0214">$0.0214</span><span class="chg up" id="rangeChg" data-flip="rangeChg" data-text="▲ 3.2%">▲ 3.2%</span></div>
         <svg class="spark" id="spark" viewBox="0 0 300 70" preserveAspectRatio="none" aria-hidden="true"></svg>
         <table aria-label="Price by exchange (sample)">
           <tr><td><span class="ex"><i style="background:#c7f284">J</i>Jupiter</span></td><td class="mono">$0.02141</td></tr>
@@ -55,14 +55,14 @@
       </div>
       <div class="glass m">
         <div class="m-head"><b>24h volume</b><span class="chg up">▲ 18%</span></div>
-        <span class="big">$1.84M</span>
+        <span class="big" data-flip="vol" data-text="$1.84M">$1.84M</span>
         <div class="bar" role="img" aria-label="58 percent buys, 42 percent sells"><span style="width:58%"></span><span style="width:42%"></span></div>
         <div class="legend"><span class="up">Buys 58% · $1.07M</span><span class="down">Sells 42% · $0.77M</span></div>
         <div class="grid2" style="margin-top:10px"><div class="kv"><small>Trades</small><b>12,408</b></div><div class="kv"><small>Largest trade</small><b>$48.2K</b></div></div>
       </div>
       <div class="glass m">
         <div class="m-head"><b>Staking</b><span class="tag">Net inflow</span></div>
-        <div style="display:flex;align-items:baseline;gap:8px"><span class="big">4.18B</span><span class="muted" style="font-size:13px">SKR staked · 41.8% of supply</span></div>
+        <div style="display:flex;align-items:baseline;gap:8px"><span class="big" data-flip="staked" data-text="4.18B">4.18B</span><span class="muted" style="font-size:13px">SKR staked · 41.8% of supply</span></div>
         <div class="grid2" style="margin-top:10px">
           <div class="kv"><small>Stakes today</small><b class="up">+38.6M</b></div>
           <div class="kv"><small>Unstakes today</small><b class="down">−21.1M</b></div>
@@ -74,7 +74,7 @@
         <div class="m-head"><b>Holders</b><span class="chg up">+1,262 today</span></div>
         <div class="ringwrap">
           <svg width="78" height="78" viewBox="0 0 42 42" role="img" aria-label="Top 10 hold 31 percent"><circle cx="21" cy="21" r="15.9" fill="none" stroke="rgba(255,255,255,.1)" stroke-width="5"/><circle cx="21" cy="21" r="15.9" fill="none" stroke="var(--accent)" stroke-width="5" stroke-dasharray="31 69" stroke-dashoffset="25" stroke-linecap="round"/><text x="21" y="24" text-anchor="middle" font-size="8" fill="#f0f0f0" font-family="JetBrains Mono">31%</text></svg>
-          <div><span class="big">186,940</span><div class="muted" style="font-size:13px">holders · top 10 wallets hold 31%</div></div>
+          <div><span class="big" data-flip="holders" data-text="186,940">186,940</span><div class="muted" style="font-size:13px">holders · top 10 wallets hold 31%</div></div>
         </div>
       </div>
       <div class="glass m">
@@ -86,7 +86,12 @@
     </section>
 
     <section class="view" id="v-pass" aria-label="Passport">
-      <h1 class="display">Passport</h1>
+      <h1 class="sr-only">Seeker Passport</h1>
+      <div class="pp-hero" id="ppHero">
+        <div class="pp-stage" id="ppTitle" data-kind="extrude" data-text="Seeker Passport" aria-hidden="true"></div>
+        <div class="pp-stage" id="ppName" data-kind="chrome" data-text="Thomas Cash" aria-hidden="true"></div>
+        <div class="pp-tools"><button class="mini" id="tiltBtn" type="button">Enable tilt</button><button class="mini" id="recenterBtn" type="button" hidden>Recenter</button><span class="pp-status" id="tiltStatus" role="status"></span></div>
+      </div>
       <p class="sub">Your card, your own SeekerScan page, stamps and trophies.</p>
       <div class="stage" id="passStage" style="height:260px"><div class="hint" aria-hidden="true"><span>⟲ Drag to spin</span><span>◐ Tap to flip</span></div></div>
       <div class="pass-actions">
@@ -152,5 +157,6 @@
   <div class="toast" id="toast" role="status"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M5 12l4 4L19 6"/></svg><span></span></div>
 </div>
 <script type="module" src="app.js"></script>
+<script type="module" src="passport-type.js"></script>
 </body>
 </html>

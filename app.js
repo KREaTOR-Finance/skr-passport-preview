@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+import { setFlip, replayFlips } from './flipnum.js';
 
 const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
 const Q = new URLSearchParams(location.search);
@@ -30,7 +31,7 @@ function applyAccent(){ const c = accent(); document.documentElement.style.setPr
   document.querySelector('meta[name=theme-color]').content = '#0a0a0a'; }
 
 const logo = new Image(); logo.src = 'logo.jpg';
-await Promise.race([Promise.all([new Promise(r=>{logo.onload=r;logo.onerror=r}), document.fonts.load('italic 800 60px Syne'), document.fonts.load('600 30px Outfit'), document.fonts.load('500 20px "JetBrains Mono"')]), new Promise(r=>setTimeout(r,3500))]);
+await Promise.race([Promise.all([new Promise(r=>{logo.onload=r;logo.onerror=r}), document.fonts.load('800 60px Inter'), document.fonts.load('600 30px Inter'), document.fonts.load('500 20px "JetBrains Mono"'), document.fonts.load('700 20px "JetBrains Mono"')]), new Promise(r=>setTimeout(r,3500))]);
 let uploadImg = null;
 
 /* ---------- 2D drawing for card faces ---------- */
@@ -43,7 +44,7 @@ function drawAvatar(ctx, i, x, y, r, sample){
   else { const pal=[null,['#ff7a59','#7b2ff7'],['#00c9a7','#1d4ed8']][i]||['#444','#222'];
     const g=ctx.createLinearGradient(x-r,y-r,x+r,y+r); g.addColorStop(0,pal[0]); g.addColorStop(1,pal[1]); ctx.fillStyle=g; ctx.fillRect(x-r,y-r,2*r,2*r);
     ctx.globalAlpha=.22; ctx.fillStyle='#fff'; for(let k=0;k<5;k++){ctx.beginPath();ctx.arc(x-r+k*r*.5,y+r*.6-k*r*.3,r*.45,0,7);ctx.fill();} ctx.globalAlpha=1;
-    ctx.fillStyle='#fff'; ctx.font=`italic 800 ${r*.8}px Syne`; ctx.textAlign='center'; ctx.textBaseline='middle'; ctx.fillText('TC',x,y+r*.04); }
+    ctx.fillStyle='#fff'; ctx.font=`800 ${r*.8}px Inter`; ctx.textAlign='center'; ctx.textBaseline='middle'; ctx.fillText('TC',x,y+r*.04); }
   ctx.restore();
 }
 function hex(ctx,x,y,r){ ctx.beginPath(); for(let k=0;k<6;k++){const a=Math.PI/3*k-Math.PI/2; ctx.lineTo(x+r*Math.cos(a),y+r*Math.sin(a));} ctx.closePath(); }
@@ -51,7 +52,19 @@ function drawBadge(ctx,i,x,y,r,col){
   const g=ctx.createLinearGradient(x-r,y-r,x+r,y+r); g.addColorStop(0,col); g.addColorStop(1,'#0c0f0e');
   hex(ctx,x,y,r); ctx.fillStyle=g; ctx.fill(); ctx.lineWidth=r*.08; ctx.strokeStyle='#e8e8e8'; ctx.stroke();
   hex(ctx,x,y,r*.78); ctx.lineWidth=r*.03; ctx.strokeStyle='rgba(255,255,255,.4)'; ctx.stroke();
-  ctx.fillStyle='#fff'; ctx.font=`italic 800 ${BADGES[i][1].length>1?r*.62:r*.8}px Syne`; ctx.textAlign='center'; ctx.textBaseline='middle'; ctx.fillText(BADGES[i][1],x,y+r*.05);
+  ctx.fillStyle='#fff'; ctx.font=`800 ${BADGES[i][1].length>1?r*.62:r*.8}px Inter`; ctx.textAlign='center'; ctx.textBaseline='middle'; ctx.fillText(BADGES[i][1],x,y+r*.05);
+}
+
+/* Chrome-metal text with a short teal extrusion, drawn once into the card texture (the card itself tilts in 3D). */
+function chromeText(ctx,txt,x,y,size,align='left'){
+  ctx.save(); ctx.textAlign=align; ctx.textBaseline='middle'; ctx.font=`800 ${size}px Inter`;
+  if('letterSpacing' in ctx) ctx.letterSpacing=(-size*.02)+'px';
+  const w=ctx.measureText(txt).width, x0=align==='left'?x:align==='right'?x-w:x-w/2;
+  for(let i=7;i>=1;i--){ ctx.fillStyle=`rgb(0,${Math.round(150-i*13)},${Math.round(125-i*11)})`; ctx.fillText(txt,x+i*.9,y+i*.9); }
+  const g=ctx.createLinearGradient(x0,y-size*.5,x0+w*.35,y+size*.55);
+  [[0,'#fbfbfb'],[.3,'#bdbfc0'],[.5,'#6d7170'],[.7,'#e9ebeb'],[1,'#9aa0a0']].forEach(([o,c])=>g.addColorStop(o,c));
+  ctx.fillStyle=g; ctx.fillText(txt,x,y);
+  ctx.restore();
 }
 function rr(ctx,x,y,w,h,r){ ctx.beginPath(); ctx.roundRect(x,y,w,h,r); }
 const W=1024,H=640;
@@ -66,16 +79,16 @@ function cardBase(ctx){
 }
 function drawFront(ctx){
   cardBase(ctx); const sm=sampleMode, a=accent();
-  ctx.drawImage(logo,46,40,64,64); ctx.fillStyle='#e8e8e8'; ctx.font='italic 800 30px Syne'; ctx.textAlign='left'; ctx.textBaseline='middle'; ctx.fillText('SKR PASSPORT',122,70);
+  ctx.drawImage(logo,46,40,64,64); chromeText(ctx,'SKR PASSPORT',122,70,30);
   ctx.font='500 17px "JetBrains Mono"'; ctx.fillStyle='#9a9a9a'; ctx.fillText(sm?'SAMPLE CARD':'READ-ONLY · SOLANA SEEKER',124,100);
-  drawBadge(ctx,S.badge,W-118,118,66,a); ctx.font='700 19px Outfit'; ctx.fillStyle='#cfcfcf'; ctx.textAlign='center'; ctx.fillText(BADGES[S.badge][0].toUpperCase(),W-118,212);
+  drawBadge(ctx,S.badge,W-118,118,66,a); ctx.font='700 19px Inter'; ctx.fillStyle='#cfcfcf'; ctx.textAlign='center'; ctx.fillText(BADGES[S.badge][0].toUpperCase(),W-118,212);
   ctx.beginPath(); ctx.arc(190,370,124,0,7); ctx.fillStyle=a; ctx.shadowColor=a; ctx.shadowBlur=30; ctx.fill(); ctx.shadowBlur=0;
   drawAvatar(ctx,S.avatar,190,370,114,sm);
-  ctx.textAlign='left'; ctx.fillStyle='#f4f4f4'; { const nm=sm?'Your Name':'Thomas Cash'; let fs=64; do{ ctx.font=`italic 800 ${fs}px Syne`; fs-=2; }while(ctx.measureText(nm).width>W-350-56&&fs>30); ctx.fillText(nm,350,322); }
-  ctx.font='600 38px Outfit'; ctx.fillStyle=a; ctx.fillText(sm?'you.skr':'thomas.skr',352,386);
-  ctx.font='500 29px Outfit'; ctx.fillStyle='#b9b9b9'; ctx.fillText(sm?'Your one-line title':'Builder at Builder Labs',352,436);
+  ctx.textAlign='left'; { const nm=sm?'Your Name':'Thomas Cash'; let fs=64; do{ ctx.font=`800 ${fs}px Inter`; fs-=2; }while(ctx.measureText(nm).width>W-350-56&&fs>30); chromeText(ctx,nm,350,322,fs+2); }
+  ctx.font='600 38px Inter'; ctx.fillStyle=a; ctx.fillText(sm?'you.skr':'thomas.skr',352,386);
+  ctx.font='500 29px Inter'; ctx.fillStyle='#b9b9b9'; ctx.fillText(sm?'Your one-line title':'Builder at Builder Labs',352,436);
   const chips = sm?['SEEKER READY']:['SEEKER VERIFIED','SKR HOLDER','4 TROPHIES'];
-  let x=352; ctx.font='700 18px Outfit'; chips.forEach(c=>{ const w=ctx.measureText(c).width+30; rr(ctx,x,482,w,40,20); ctx.fillStyle='rgba(255,255,255,.07)'; ctx.fill(); ctx.strokeStyle=a+'88'; ctx.lineWidth=2; ctx.stroke(); ctx.fillStyle='#e8e8e8'; ctx.fillText(c,x+15,503); x+=w+10; });
+  let x=352; ctx.font='700 18px Inter'; chips.forEach(c=>{ const w=ctx.measureText(c).width+30; rr(ctx,x,482,w,40,20); ctx.fillStyle='rgba(255,255,255,.07)'; ctx.fill(); ctx.strokeStyle=a+'88'; ctx.lineWidth=2; ctx.stroke(); ctx.fillStyle='#e8e8e8'; ctx.fillText(c,x+15,503); x+=w+10; });
   ctx.font='500 19px "JetBrains Mono"'; ctx.fillStyle='#7d7d7d'; ctx.fillText(sm?'No. SKR-000000':'No. SKR-000812  ·  SINCE 2026',54,592);
   ctx.strokeStyle=a+'99'; ctx.lineWidth=3; for(let k=1;k<4;k++){ ctx.beginPath(); ctx.arc(W-80,H-80,k*12,-.9,.9); ctx.stroke(); }
 }
@@ -83,18 +96,18 @@ const STAMPS=[['Seeker','Verified','MAR 2026','#00c9a7',-.18],['First','Swap','A
 function drawStampInk(ctx,x,y,r,t1,t2,d,col,rot){
   ctx.save(); ctx.translate(x,y); ctx.rotate(rot); ctx.globalAlpha=.88; ctx.strokeStyle=col; ctx.fillStyle=col;
   ctx.lineWidth=5; ctx.beginPath(); ctx.arc(0,0,r,0,7); ctx.stroke(); ctx.lineWidth=2; ctx.beginPath(); ctx.arc(0,0,r-10,0,7); ctx.stroke();
-  ctx.textAlign='center'; ctx.textBaseline='middle'; ctx.font=`800 ${r*.26}px Outfit`; ctx.fillText(t1.toUpperCase(),0,-r*.2); ctx.fillText(t2.toUpperCase(),0,r*.12);
+  ctx.textAlign='center'; ctx.textBaseline='middle'; ctx.font=`800 ${r*.26}px Inter`; ctx.fillText(t1.toUpperCase(),0,-r*.2); ctx.fillText(t2.toUpperCase(),0,r*.12);
   ctx.font=`500 ${r*.16}px "JetBrains Mono"`; ctx.fillText(d,0,r*.45); ctx.restore();
 }
 function drawBack(ctx){
   cardBase(ctx); const a=accent();
   ctx.fillStyle='rgba(255,255,255,.05)'; ctx.fillRect(18,40,W-36,86);
-  ctx.textAlign='left'; ctx.textBaseline='middle'; ctx.font='italic 800 34px Syne'; ctx.fillStyle='#e8e8e8'; ctx.fillText('PASSPORT',50,84);
+  ctx.textAlign='left'; ctx.textBaseline='middle'; ctx.font='800 34px Inter'; ctx.fillStyle='#e8e8e8'; ctx.fillText('PASSPORT',50,84);
   ctx.font='500 17px "JetBrains Mono"'; ctx.fillStyle='#9a9a9a'; ctx.fillText('TYPE P · ISSUER SKR',292,86);
-  ctx.textAlign='right'; ctx.font='600 26px Outfit'; ctx.fillStyle=a; ctx.fillText(sampleMode?'you.skr':'thomas.skr',W-50,84);
+  ctx.textAlign='right'; ctx.font='600 26px Inter'; ctx.fillStyle=a; ctx.fillText(sampleMode?'you.skr':'thomas.skr',W-50,84);
   const list = STAMPS.concat(extraStamps);
   list.slice(0,6).forEach((s,i)=>{ const col=i%3, row=Math.floor(i/3); drawStampInk(ctx,170+col*290+(row?140:0),250+row*135,72,s[0],s[1],s[2],s[3],s[4]); });
-  ctx.textAlign='left'; ctx.font='600 20px Outfit'; ctx.fillStyle='#bdbdbd'; ctx.fillText(`Trophies 4  ·  Stamps ${list.length}  ·  Read-only`,50,490);
+  ctx.textAlign='left'; ctx.font='600 20px Inter'; ctx.fillStyle='#bdbdbd'; ctx.fillText(`Trophies 4  ·  Stamps ${list.length}  ·  Read-only`,50,490);
   ctx.fillStyle='rgba(255,255,255,.04)'; ctx.fillRect(18,516,W-36,96);
   ctx.font='500 25px "JetBrains Mono"'; ctx.fillStyle='#8f8f8f';
   ctx.fillText(sampleMode?'P<SKR<YOUR<<NAME<<<<<<<<<<<<<<<<<<<<<<<<<<<':'P<SKR<CASH<<THOMAS<<<<<<<<<<<<<<<<<<<<<<<<<',46,548);
@@ -108,7 +121,7 @@ const SER={1:[series(60,3,.0005),'▲ 0.4%'],24:[series(60,7,.0012),'▲ 3.2%'],
 function drawSpark(r){ const [d,c]=SER[r]; const mn=Math.min(...d),mx=Math.max(...d); const pts=d.map((v,i)=>[i/(d.length-1)*300,64-(v-mn)/(mx-mn)*58]);
   const p=pts.map((q,i)=>(i?'L':'M')+q[0].toFixed(1)+' '+q[1].toFixed(1)).join(' '); const up=c.includes('▲'), col=up?'#3ee08f':'#ff6b6b';
   $('#spark').innerHTML=`<defs><linearGradient id="sg" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="${col}" stop-opacity=".35"/><stop offset="1" stop-color="${col}" stop-opacity="0"/></linearGradient></defs><path d="${p} L300 70 L0 70Z" fill="url(#sg)"/><path d="${p}" fill="none" stroke="${col}" stroke-width="2" vector-effect="non-scaling-stroke"/>`;
-  const e=$('#rangeChg'); e.textContent=c; e.className='chg '+(up?'up':'down'); }
+  const e=$('#rangeChg'); setFlip(e,c); e.className='chg '+(up?'up':'down'); }
 $$('.seg button[data-r]').forEach(b=>b.onclick=()=>{ $$('.seg button[data-r]').forEach(x=>x.setAttribute('aria-pressed',x===b)); drawSpark(b.dataset.r); });
 drawSpark(24);
 const WH=[['up','Wallet 9fQa…x2 staked','12.0M SKR','2m ago'],['down','Wallet 4kLm…7p sold','3.4M SKR','9m ago'],['up','Wallet Hn3v…qq bought','2.1M SKR','14m ago'],['up','Wallet 7xKX…a1 staked','5.8M SKR','31m ago'],['down','Wallet Pq8r…zz unstaked','1.6M SKR','48m ago']];
@@ -341,7 +354,7 @@ if(gl){
     const s=new THREE.Mesh(pg,sm); s.position.z=z+(z>0?.001:-.001); s.rotation.y=ry; card.add(s); sheenMats.push(sm); };
   mk(frontTex,.0115,0); mk(backTex,-.0115,Math.PI);
 }
-function redraw(){ drawFront(fctx); drawBack(bctx); if(gl){frontTex.needsUpdate=true;backTex.needsUpdate=true;edgeMat.color.set(accent());sheenMats.forEach(m=>m.uniforms.uColor.value.set(accent()));} }
+function redraw(){ window.dispatchEvent(new CustomEvent('pp-name',{detail:sampleMode?'Your Name':'Thomas Cash'})); drawFront(fctx); drawBack(bctx); if(gl){frontTex.needsUpdate=true;backTex.needsUpdate=true;edgeMat.color.set(accent());sheenMats.forEach(m=>m.uniforms.uColor.value.set(accent()));} }
 
 let rotY=0, velY=0, rotX=0, target=0, dragging=false, settling=true, pulse=0;
 const nearestFace=v=>Math.round(v/Math.PI)*Math.PI;
@@ -449,6 +462,7 @@ function loop(now){
 
 /* ---------- Tabs ---------- */
 function go(tb){ tab=tb; $$('nav.tabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.tab===tb)); $$('.view').forEach(v=>v.classList.toggle('active',v.id==='v-'+tb)); $('#main').scrollTop=0;
+  if(tb==='scan') replayFlips($('#v-scan'));
   if(tb==='pass'){ mountCard('#passStage'); initShelf(); requestAnimationFrame(()=>{resize();sizeShelf();}); } }
 $$('nav.tabs button').forEach(b=>b.onclick=()=>{ if(tutOpen) endTut(false); go(b.dataset.tab); });
 $$('[data-go]').forEach(b=>b.onclick=()=>go(b.dataset.go));
