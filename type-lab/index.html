@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0a0a0a">
+<title>SKR.site Type Lab</title>
+<link rel="stylesheet" href="lab.css">
+</head>
+<body>
+<main class="wrap">
+  <header class="top">
+    <img class="logo" src="logo.jpg" alt="SKR raven S logo" width="48" height="48">
+    <div>
+      <h1><span class="disp">Type Lab</span></h1>
+      <p class="sub">SKR.site display type, in 3D. Drag it, tap it, tilt your phone, shake it. Every example shows <b>Inter</b> and <b>Syne 800</b> side by side.</p>
+    </div>
+  </header>
+
+  <div class="tiltbar">
+    <button id="tiltBtn" class="btn">Enable tilt &amp; shake</button>
+    <button id="recenterBtn" class="btn ghost" hidden>Recenter</button>
+    <span id="tiltStatus" class="status">Tilt is off. Dragging works everywhere.</span>
+  </div>
+
+  <section class="card" id="c1">
+    <div class="chead"><span class="num">01</span><div><h2>3D extruded heading</h2>
+      <p>Real depth: 16 stacked slabs with a chrome bevel on the front. Drag to spin it, let go and it springs back with a little overshoot. Tilt the phone and it follows.</p></div></div>
+    <div class="stage f-inter" data-kind="extrude" data-text="SKR.site" data-h="150"><span class="tag">Inter 800</span></div>
+    <div class="stage f-syne" data-kind="extrude" data-text="SKR.site" data-h="150"><span class="tag">Syne 800</span></div>
+    <div class="still"><span class="stag">Still body text</span>
+      <p class="sent">You sent <b class="mono">250 SKR</b> to <span class="nm">raven.skr</span></p>
+      <div class="meta"><i class="dot"></i>Success · 2 min ago · <span class="mono">0.000005 SOL</span> fee</div></div>
+  </section>
+
+  <section class="card" id="c2">
+    <div class="chead"><span class="num">02</span><div><h2>Springy letter wiggle</h2>
+      <p>Every letter is its own spring. Tap one and the wobble ripples to its neighbours; swipe across and they jiggle with your finger; shake the phone and they all go.</p></div>
+      <button class="btn small" data-wiggle-all>Wiggle</button></div>
+    <div class="stage f-inter" data-kind="wiggle" data-text="thomas.skr" data-h="120"><span class="tag">Inter 800</span></div>
+    <div class="stage f-syne" data-kind="wiggle" data-text="thomas.skr" data-h="120"><span class="tag">Syne 800</span></div>
+    <div class="still"><span class="stag">Still body text</span>
+      <p class="sent">You swapped <b class="mono">1.2 SOL</b> for <b class="mono">4,810 SKR</b> on Jupiter</p>
+      <div class="meta"><i class="dot"></i>Success · 1 hr ago · <span class="mono">0.000012 SOL</span> fee</div></div>
+  </section>
+
+  <section class="card" id="c3">
+    <div class="chead"><span class="num">03</span><div><h2>Parallax depth layers</h2>
+      <p>Five layers at different depths: a ghost outline, the raven, the headline, a tag, and floating specks. They slide against each other as you drag or tilt, so the screen feels like a window.</p></div></div>
+    <div class="stage f-inter" data-kind="parallax" data-h="200"><span class="tag">Inter 800</span></div>
+    <div class="stage f-syne" data-kind="parallax" data-h="200"><span class="tag">Syne 800</span></div>
+    <div class="still"><span class="stag">Still body text</span>
+      <p class="sent">You staked <b class="mono">12,000 SKR</b></p>
+      <div class="meta"><i class="dot"></i>Success · yesterday · <span class="mono">0.000008 SOL</span> fee</div></div>
+  </section>
+
+  <section class="card" id="c4">
+    <div class="chead"><span class="num">04</span><div><h2>Chrome sheen</h2>
+      <p>Brushed-metal lettering lit by a moving light. Drag a finger across it or tilt the phone and the highlight, the bands and the teal rim glow travel over the letters.</p></div></div>
+    <div class="stage f-inter" data-kind="chrome" data-text="SEEKER ID" data-h="130"><span class="tag">Inter 800</span></div>
+    <div class="stage f-syne" data-kind="chrome" data-text="SEEKER ID" data-h="130"><span class="tag">Syne 800</span></div>
+    <div class="still"><span class="stag">Still body text</span>
+      <p class="sent">You sent <b class="mono">40 SKR</b> to <span class="nm">thomas.skr</span></p>
+      <div class="meta"><i class="dot"></i>Success · 3 days ago · <span class="mono">0.000005 SOL</span> fee</div></div>
+  </section>
+
+  <section class="card" id="c5">
+    <div class="chead"><span class="num">05</span><div><h2>Live number that ticks in 3D</h2>
+      <p>Each digit is a little flip card. When the number changes the digit rolls over with a teal flash (demo numbers, they tick by themselves). Tap to jump it by a big amount. Shown in JetBrains Mono, Inter and Syne 800; the cells are fixed width so even Syne won't jitter.</p></div></div>
+    <div class="stage f-mono" data-kind="counter" data-h="104"><span class="tag">JetBrains Mono</span></div>
+    <div class="stage f-inter" data-kind="counter" data-h="104"><span class="tag">Inter 700</span></div>
+    <div class="stage f-syne" data-kind="counter" data-h="104"><span class="tag">Syne 800</span></div>
+    <div class="still"><span class="stag">Still body text</span>
+      <p class="sent">The official wallet burned <b class="mono">62,345 SKR</b></p>
+      <div class="meta"><i class="dot"></i>Success · 10:30 AM · <span class="mono">0.000005 SOL</span> fee</div></div>
+  </section>
+
+  <footer class="foot">
+    <p>Fonts: Inter, Syne and JetBrains Mono, all SIL Open Font License, bundled in this folder. Read-only design preview; no wallet, no keys, no network calls.</p>
+  </footer>
+</main>
+<script src="lab.js"></script>
+</body>
+</html>
